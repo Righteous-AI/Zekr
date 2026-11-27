@@ -1,5 +1,6 @@
 # Zekr (cloud.redseafire.zekr) — build, credential and binary artifacts only.
-# Source, config and the banked paper stay tracked. Written fresh for this app.
+# Source and config stay tracked. The lane's working paper lives OUTSIDE this
+# repo and is never pushed (operator ruling 2026-11-27). Written fresh for this app.
 
 # node / vite output and machine junk
 node_modules/
@@ -27,7 +28,13 @@ android/keystore.properties
 *.p12
 keystore-info.txt
 
-# bench binaries — file-suffix form only, never a directory pattern, so the text
-# ledger that sits beside them in the paper tree stays tracked.
-auditor/artifacts/**/*.apk
-auditor/artifacts/**/*.sha256
+# the lane's working paper — lives in the repo tree only by accident; never publish it
+auditor/
+
+# third-party datasets stay OUT of the repo (see NOTICE for the licence of the
+# tiny sample that ships under src/data/) — root-anchored on purpose: an
+# unanchored `data/` would also swallow src/data/
+/data/
+*.jsonl
+*.npy
+*.zip

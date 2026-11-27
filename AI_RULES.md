@@ -3,7 +3,7 @@
 Rules for this app only. Pipeline laws live in the skills, not here.
 
 ## Identity
-- Directory: `~/projects/zekr`
+- Directory: this repository (clone it anywhere; paths below are repo-relative).
 - appId: `cloud.redseafire.zekr` — exact string, ALL LOWERCASE (operator ruling 2026-11-27).
   Immutable after the first release; no seat may "fix" its case.
 - appName: `Zekr`
@@ -13,7 +13,13 @@ Rules for this app only. Pipeline laws live in the skills, not here.
 - React 18, Vite, TypeScript, Tailwind, root-level Capacitor 8.
 - Router: hash router via `createHashRouter` only — no path/history router.
 - Vite config carries `base: './'`.
-- Reel source: `src/data/reels.json` (platform, url, optional title). Hand-picked rows only.
+- Reel source: `src/data/reels.json` (schema `zekr-reels-v1`: id, platform, url,
+  title, channel, tags, categories). Hand-picked rows only; titles/channels are
+  filled at curation time with `scripts/fill-meta.mjs`. `src/data/reels.sample.json`
+  is test-only data (HackerTube subset, see `NOTICE`); `src/data/source.ts` picks
+  which one the app loads.
+- Working paper (plans, briefs, verdicts) lives OUTSIDE this repository and is never
+  published here. Do not create an `auditor/` directory in this repo — it is ignored.
 
 ## Network law — allow-list
 - Sanctioned origins: the official YouTube IFrame player and the official TikTok embed player.

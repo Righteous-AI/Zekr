@@ -1,0 +1,562 @@
+{
+  "schema": "zekr-reels-v1",
+  "note": "SAMPLE DATA for development and testing only (feed, snap-scrolling, offline message). Derived from HackerTube (https://hackertube.org), ODC-By 1.0 - see NOTICE. These are not curated picks; the real feed is reels.json.",
+  "reels": [
+    {
+      "id": "PHe0bXAIuk0",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=PHe0bXAIuk0",
+      "title": "How The Economic Machine Works by Ray Dalio",
+      "channel": "Principles by Ray Dalio",
+      "tags": [
+        "ray dalio",
+        "debt cycles",
+        "credit",
+        "interest rates",
+        "economy"
+      ],
+      "categories": [
+        "Macroeconomics & financial crises"
+      ]
+    },
+    {
+      "id": "spUNpyF58BY",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=spUNpyF58BY",
+      "title": "But what is the Fourier Transform?  A visual introduction.",
+      "channel": "3Blue1Brown",
+      "tags": [
+        "fourier transform",
+        "3blue1brown",
+        "signal processing",
+        "visual math",
+        "frequencies"
+      ],
+      "categories": [
+        "Information theory & signal processing",
+        "Recreational & visual math",
+        "Pure mathematics"
+      ]
+    },
+    {
+      "id": "yYAw79386WI",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=yYAw79386WI",
+      "title": "Around The Corner - How Differential Steering Works (1937)",
+      "channel": "US Auto Industry",
+      "tags": [
+        "differential",
+        "gears",
+        "vintage film",
+        "mechanisms",
+        "cars"
+      ],
+      "categories": [
+        "Mechanical & precision engineering",
+        "Cars, EVs & motorcycles"
+      ]
+    },
+    {
+      "id": "rStL7niR7gs",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=rStL7niR7gs",
+      "title": "Try to Rule Fairly and You'll Be Overthrown",
+      "channel": "CGP Grey",
+      "tags": [
+        "rules for rulers",
+        "dictators handbook",
+        "selectorate theory",
+        "political science",
+        "cgp grey"
+      ],
+      "categories": [
+        "Politics & history (other)",
+        "World history",
+        "Management, leadership & organizations"
+      ]
+    },
+    {
+      "id": "aircAruvnKk",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=aircAruvnKk",
+      "title": "But what is a neural network? | Deep learning chapter 1",
+      "channel": "3Blue1Brown",
+      "tags": [
+        "deep learning",
+        "3blue1brown",
+        "gradient descent",
+        "visualization",
+        "machine learning basics"
+      ],
+      "categories": [
+        "Machine learning & deep learning",
+        "Recreational & visual math"
+      ]
+    },
+    {
+      "id": "7J52mDjZzto",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=7J52mDjZzto",
+      "title": "Heat Pumps: the Future of Home Heating",
+      "channel": "Technology Connections",
+      "tags": [
+        "home heating",
+        "hvac",
+        "efficiency",
+        "refrigeration cycle",
+        "technology connections"
+      ],
+      "categories": [
+        "Power grid, heating & buildings",
+        "Everyday physics & science demos"
+      ]
+    },
+    {
+      "id": "aVwxzDHniEw",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=aVwxzDHniEw",
+      "title": "The Beauty of Bézier Curves",
+      "channel": "Freya Holmér",
+      "tags": [
+        "bezier",
+        "splines",
+        "computer graphics",
+        "animation",
+        "game dev",
+        "math visualization"
+      ],
+      "categories": [
+        "Computer graphics & rendering",
+        "Recreational & visual math",
+        "Animation & visual effects"
+      ]
+    },
+    {
+      "id": "cIQ9IXSUzuM",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=cIQ9IXSUzuM",
+      "title": "D/A and A/D | Digital Show and Tell (Monty Montgomery @ xiph.org)",
+      "channel": "FL Studio",
+      "tags": [
+        "sampling",
+        "nyquist",
+        "bit depth",
+        "dither",
+        "audiophile myths",
+        "xiph"
+      ],
+      "categories": [
+        "Audio & video engineering",
+        "Information theory & signal processing"
+      ]
+    },
+    {
+      "id": "kpk2tdsPh0A",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=kpk2tdsPh0A",
+      "title": "SM64 - Watch for Rolling Rocks - 0.5x A Presses (Commentated) [OUTDATED]",
+      "channel": "pannenkoek2012",
+      "tags": [
+        "super mario 64",
+        "speedrunning",
+        "tas",
+        "parallel universes",
+        "game internals",
+        "pannenkoek2012"
+      ],
+      "categories": [
+        "Speedrunning, glitches & game hacking"
+      ]
+    },
+    {
+      "id": "jvPPXbo87ds",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=jvPPXbo87ds",
+      "title": "The Continuity of Splines",
+      "channel": "Freya Holmér",
+      "tags": [
+        "bezier",
+        "b-splines",
+        "continuity",
+        "interpolation",
+        "computer graphics",
+        "math visualization"
+      ],
+      "categories": [
+        "Computer graphics & rendering",
+        "Recreational & visual math"
+      ]
+    },
+    {
+      "id": "_rBO8neWw04",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=_rBO8neWw04",
+      "title": "Detergent packs are kinda wishy-washy (Dishwashers Explained)",
+      "channel": "Technology Connections",
+      "tags": [
+        "dishwasher",
+        "detergent",
+        "appliances",
+        "pre-rinse",
+        "household tech"
+      ],
+      "categories": [
+        "Home, DIY & practical skills",
+        "Mechanical & precision engineering",
+        "Consumer devices & gadgets"
+      ]
+    },
+    {
+      "id": "jB0vBmiTr6o",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=jB0vBmiTr6o",
+      "title": "elevated by Rgba & TBC | 4k intro (FullHD 1080p demoscene demo)",
+      "channel": "Demoscene High-Quality Videos (Annikras)",
+      "tags": [
+        "4k intro",
+        "procedural generation",
+        "inigo quilez",
+        "size coding",
+        "realtime graphics"
+      ],
+      "categories": [
+        "Demoscene & retrocomputing",
+        "Computer graphics & rendering",
+        "Creative coding & generative art"
+      ]
+    },
+    {
+      "id": "jbkSRLYSojo",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=jbkSRLYSojo",
+      "title": "Hans Rosling's 200 Countries, 200 Years, 4 Minutes - The Joy of Stats - BBC",
+      "channel": "BBC",
+      "tags": [
+        "hans rosling",
+        "data visualization",
+        "life expectancy",
+        "poverty",
+        "gapminder"
+      ],
+      "categories": [
+        "Data visualization & information design",
+        "Macroeconomics & financial crises"
+      ]
+    },
+    {
+      "id": "-5wpm-gesOY",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=-5wpm-gesOY",
+      "title": "The Problem with Time & Timezones - Computerphile",
+      "channel": "Computerphile",
+      "tags": [
+        "timezones",
+        "datetime",
+        "tom scott",
+        "computerphile",
+        "programming pitfalls"
+      ],
+      "categories": [
+        "Software (other)",
+        "Python, Ruby & scripting languages"
+      ]
+    },
+    {
+      "id": "LkH2r-sNjQs",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=LkH2r-sNjQs",
+      "title": "Why Electronic Voting Is Still A Bad Idea",
+      "channel": "Tom Scott",
+      "tags": [
+        "e-voting",
+        "election security",
+        "tom scott",
+        "paper ballots",
+        "blockchain voting",
+        "trust"
+      ],
+      "categories": [
+        "Security & hacking",
+        "US politics & elections",
+        "Cryptography"
+      ]
+    },
+    {
+      "id": "cZYNADOHhVY",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=cZYNADOHhVY",
+      "title": "We Were Taught to Call Death a Blessing",
+      "channel": "CGP Grey",
+      "tags": [
+        "dragon tyrant",
+        "anti-aging",
+        "nick bostrom",
+        "death",
+        "fable"
+      ],
+      "categories": [
+        "Medicine & infectious disease",
+        "Philosophy & ethics",
+        "Futurism & technology and society"
+      ]
+    },
+    {
+      "id": "xguam0TKMw8",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=xguam0TKMw8",
+      "title": "Principles for Dealing with the Changing World Order by Ray Dalio",
+      "channel": "Principles by Ray Dalio",
+      "tags": [
+        "ray dalio",
+        "debt cycles",
+        "rise and fall of empires",
+        "world order",
+        "economic history"
+      ],
+      "categories": [
+        "Macroeconomics & financial crises",
+        "World history"
+      ]
+    },
+    {
+      "id": "1Jwo5qc78QU",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=1Jwo5qc78QU",
+      "title": "YouTube's copyright system isn't broken. The world's is.",
+      "channel": "Tom Scott",
+      "tags": [
+        "copyright",
+        "dmca",
+        "content id",
+        "fair use",
+        "youtube"
+      ],
+      "categories": [
+        "Law, policing & justice",
+        "Internet culture & memes",
+        "Tech industry & business models"
+      ]
+    },
+    {
+      "id": "a9xAKttWgP4",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=a9xAKttWgP4",
+      "title": "Conway's Game Of Life in APL",
+      "channel": "Dyalog",
+      "tags": [
+        "apl",
+        "game of life",
+        "array languages",
+        "dyalog",
+        "code golf"
+      ],
+      "categories": [
+        "Programming language design",
+        "Functional programming",
+        "Recreational & visual math"
+      ]
+    },
+    {
+      "id": "ORzNZUeUHAM",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=ORzNZUeUHAM",
+      "title": "Stroads are Ugly, Expensive, and Dangerous (and they're everywhere) [ST05]",
+      "channel": "Not Just Bikes",
+      "tags": [
+        "stroads",
+        "strong towns",
+        "netherlands",
+        "road safety",
+        "car-centric design"
+      ],
+      "categories": [
+        "Transit, cities & urban planning",
+        "Civil engineering & construction"
+      ]
+    },
+    {
+      "id": "ERbvKrH-GC4",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=ERbvKrH-GC4",
+      "title": "Music and Life - Alan Watts",
+      "channel": "seandulac",
+      "tags": [
+        "alan watts",
+        "present moment",
+        "purpose",
+        "happiness",
+        "animation"
+      ],
+      "categories": [
+        "Philosophy & ethics",
+        "Productivity & self-improvement"
+      ]
+    },
+    {
+      "id": "JcJSW7Rprio",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=JcJSW7Rprio",
+      "title": "Harder Drive: Hard drives we didn't want or need",
+      "channel": "suckerpinch",
+      "tags": [
+        "tom7",
+        "ping storage",
+        "hilbert curve",
+        "hacks",
+        "humor"
+      ],
+      "categories": [
+        "Hardware (other)",
+        "Networking & internet infrastructure",
+        "Stand-up & sketch comedy"
+      ]
+    },
+    {
+      "id": "NQFqDKRAROI",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=NQFqDKRAROI",
+      "title": "The Solar Gravitational Lens will Map Exoplanets. Seriously.",
+      "channel": "Launch Pad Astronomy",
+      "tags": [
+        "exoplanet imaging",
+        "gravitational lensing",
+        "solar sails",
+        "nasa jpl",
+        "space telescope"
+      ],
+      "categories": [
+        "Cosmology & astrophysics",
+        "Space exploration & spaceflight"
+      ]
+    },
+    {
+      "id": "d0nERTFo-Sk",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=d0nERTFo-Sk",
+      "title": "Fear the Boom and Bust: Keynes vs. Hayek - The Original Economics Rap Battle!",
+      "channel": "Radical Discourse",
+      "tags": [
+        "economics",
+        "keynes",
+        "hayek",
+        "business cycle",
+        "rap"
+      ],
+      "categories": [
+        "Macroeconomics & financial crises",
+        "Microeconomics & behavioral economics",
+        "Music performance & songs"
+      ]
+    },
+    {
+      "id": "hUhisi2FBuw",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=hUhisi2FBuw",
+      "title": "The Ingenious Design of the Aluminum Beverage Can",
+      "channel": "engineerguy",
+      "tags": [
+        "aluminum can",
+        "engineering",
+        "pull tab",
+        "industrial design",
+        "engineerguy"
+      ],
+      "categories": [
+        "Manufacturing & industrial processes",
+        "Product & industrial design",
+        "Mechanical & precision engineering"
+      ]
+    },
+    {
+      "id": "qv6UVOQ0F44",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=qv6UVOQ0F44",
+      "title": "MarI/O - Machine Learning for Video Games",
+      "channel": "SethBling",
+      "tags": [
+        "neat",
+        "genetic algorithms",
+        "neural networks",
+        "super mario world",
+        "machine learning"
+      ],
+      "categories": [
+        "Machine learning & deep learning",
+        "Speedrunning, glitches & game hacking"
+      ]
+    },
+    {
+      "id": "sWblpsLZ-O8",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=sWblpsLZ-O8",
+      "title": "A Mind Is Born (256 bytes)",
+      "channel": "lftkryo",
+      "tags": [
+        "demoscene",
+        "commodore 64",
+        "256 bytes",
+        "chiptune",
+        "linus akesson"
+      ],
+      "categories": [
+        "Demoscene & retrocomputing"
+      ]
+    },
+    {
+      "id": "x1bX3F7uTrg",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=x1bX3F7uTrg",
+      "title": "The Loving Trap",
+      "channel": "Ben Woodhams",
+      "tags": [
+        "adam curtis",
+        "parody",
+        "documentary style",
+        "archive footage",
+        "media criticism"
+      ],
+      "categories": [
+        "Satire & parody",
+        "Media, journalism & propaganda"
+      ]
+    },
+    {
+      "id": "7IsMeKl-Sv0",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=7IsMeKl-Sv0",
+      "title": "Why American Cities Are Broke - The Growth Ponzi Scheme [ST03]",
+      "channel": "Not Just Bikes",
+      "tags": [
+        "strong towns",
+        "urban planning",
+        "suburbs",
+        "infrastructure costs",
+        "car dependence"
+      ],
+      "categories": [
+        "Transit, cities & urban planning",
+        "Macroeconomics & financial crises"
+      ]
+    },
+    {
+      "id": "AnrlSqtpOkw",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=AnrlSqtpOkw",
+      "title": "Alan Kay's tribute to Ted Nelson at \"Intertwingled\" Festival",
+      "channel": "TheTedNelson",
+      "tags": [
+        "alan kay",
+        "smalltalk-78",
+        "ted nelson",
+        "xerox parc",
+        "malleable software",
+        "computer history"
+      ],
+      "categories": [
+        "GUI, HCI & interface history",
+        "Tech pioneers & interviews",
+        "History of computing"
+      ]
+    }
+  ]
+}

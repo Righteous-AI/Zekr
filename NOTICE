@@ -1,0 +1,20 @@
+Attribution notice for bundled third-party data
+================================================
+
+src/data/reels.sample.json contains a small subset of video metadata derived from:
+
+  HackerTube — https://hackertube.org
+  built on the open-index / hacker-news dataset
+  (https://github.com/open-index/hacker-news)
+
+Data licence: ODC Attribution License (ODC-By) 1.0
+  https://opendatacommons.org/licenses/odc/1-0/
+
+The full dataset is not included in, and is not redistributed by, this repository.
+Only the fields listed in the README's `zekr-reels-v1` schema are carried over.
+
+Video titles, channel names and the videos themselves are the property of their
+respective creators and platforms. This project claims no rights in them; the
+videos play through each platform's own official embed player.
+
+Everything else in this repository is provided under the MIT licence in LICENSE.

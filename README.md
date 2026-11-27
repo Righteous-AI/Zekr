@@ -1,32 +1,152 @@
-# React + TypeScript + Vite
+# Zekr — ذِكْر
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A vertical, full-screen feed of hand-picked short videos on your phone: reels that
+snap one-by-one, YouTube and TikTok first, played through the platforms' official
+embed players.
 
-Currently, two official plugins are available:
+## What works today
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Read this before you try it: this repository is the **scaffold**, not the finished
+app.
 
-## React Compiler
+Working today:
+- the web scaffold: React 18 + Vite + TypeScript + Tailwind, hash routing, builds
+  with relative asset paths (`base: './'`)
+- the Capacitor 8 Android shell: `cloud.redseafire.zekr`, generated `android/`
+  project, sync verified
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Not built yet:
+- the reel feed itself (snap scrolling, one-play-at-a-time, offline message)
+- the settings screen and any categories/tags UI
+- anything TikTok-specific (the schema reserves it; the player code is not written)
+- releases: there is no published APK and no Play Store listing
 
-## Expanding the Oxlint configuration
+## Stack
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+React 18, Vite, TypeScript, Tailwind CSS, `createHashRouter`, Capacitor 8 (Android).
+
+## Run and build
+
+```bash
+npm install
+npm run dev            # web dev server
+npm run build          # web bundle into dist/ (relative asset paths)
+npx cap sync android   # copy dist/ into the android project
+npx cap open android   # or: cd android && ./gradlew assembleDebug
+```
+
+Node 22 (see `.nvmrc`).
+
+## Privacy
+
+- no accounts, no sign-in, no analytics, no ads, no trackers
+- the app stores nothing about you and contacts no server of ours
+- videos play inside the official YouTube/TikTok embed players, so **the video
+  itself needs an internet connection** and the platform loads its own assets —
+  that traffic goes between your device and the platform, not to us
+- the reel list is a local file inside the app; browsing the list works offline,
+  and a reel whose embed cannot load shows a clear message instead of a blank screen
+
+## Reel list format
+
+`src/data/reels.json` is the feed the app shows. `src/data/reels.sample.json` is a
+30-video **sample** used to develop and test the feed, the snapping, and the offline
+message — it is not a selection of recommended videos.
+
+Both files have the same flat shape:
 
 ```json
 {
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
+  "schema": "zekr-reels-v1",
+  "reels": [
+    {
+      "id": "spUNpyF58BY",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=spUNpyF58BY",
+      "title": "But what is the Fourier Transform? A visual introduction.",
+      "channel": "3Blue1Brown",
+      "tags": ["fourier analysis", "signal processing"],
+      "categories": ["Mathematics"]
+    }
+  ]
 }
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+- `id` — for `platform: "youtube"` the 11-character video id; for
+  `platform: "tiktok"` the numeric post id used by the `tiktok.com/player/v1/{id}`
+  embed.
+- `platform` — `"youtube"` or `"tiktok"`.
+- `title` / `channel` — filled in at curation time, see below.
+- `tags` / `categories` — plain strings, for filtering later.
+
+Switch between the sample and the real list by pointing the app at the other file;
+the shapes are identical.
+
+Whether any given video can be embedded is only known at play time — the feed must
+handle a reel that will not play: show a clear message and move on.
+
+### Posters without an API key
+
+The app derives a poster from the video id:
+`https://i.ytimg.com/vi/<id>/hq2.jpg` (a frame from the middle of the video), with
+`hqdefault.jpg` as fallback, and a neutral placeholder when offline.
+
+### Filling titles and channels
+
+`scripts/fill-meta.mjs` fills `title` and `channel` into a reel file using YouTube's
+public oEmbed endpoint. Run it by hand while curating:
+
+```bash
+node scripts/fill-meta.mjs src/data/reels.json
+```
+
+It needs no API key. The shipped app never runs it and makes no extra network
+requests of its own.
+
+## Data and attribution
+
+`src/data/reels.sample.json` is a small subset derived from the HackerTube dataset —
+see `NOTICE` for the attribution and licence (ODC-By 1.0). The full dataset is not
+part of this repository and is not redistributed here. Video titles and channel
+names belong to their respective creators.
+
+## Licence
+
+MIT — see `LICENSE`.
+
+---
+
+## ذِكْر (بالعربية)
+
+تطبيق أندرويد فيه feed عمودي بياخد الشاشة كلها، فيديو فيديو بحركة snap، ونبدأ
+بيوتيوب والتيك توك، وكل فيديو بيتشغّل من مشغّل المنصة الرسمي نفسه.
+
+### اللي شغال دلوقتي
+- هيكل الويب: React 18 وVite وTypeScript وTailwind، routing بالـ hash، والبناء
+  بيطلع بمسارات نسبية
+- هيكل أندرويد بـ Capacitor 8 باسم `cloud.redseafire.zekr`
+
+### اللي لسه ما اتبنىش
+- الـ feed نفسه (الـ snap، تشغيل فيديو واحد في المرة، رسالة "من غير نت")
+- شاشة الإعدادات وتصفية التصنيفات
+- أي حاجة خاصة بالتيك توك (المخطط مستعدين لها، الكود لسه مش موجود)
+- مفيش APK منشور ومفيش صفحة على Google Play
+
+### الخصوصية
+- مفيش حسابات، مفيش تسجيل دخول، مفيش أي analytics أو إعلانات أو تتبّع
+- التطبيق بيحفظ حاجة عنك وبيتصل بأي سيرفر بتاعنا
+- الفيديو بيتمشى جوّه مشغّل المنصة الرسمي، فلذلك **الفيديو نفسه محتاج إنترنت**،
+  والمرور ده بين جهازك والمنصة مش بينا
+- قائمة الفيديوهات ملف جوّه التطبيق، فتصفح القائمة بيشتغل من غير نت، وأي فيديو
+  مشغّله ما حملش بيطلع بدل الشاشة الفاضية رسالة واضحة
+
+### ملف الفيديوهات
+`src/data/reels.json` هي القائمة اللي التطبيق بيعرضها،
+و`src/data/reels.sample.json` دي عيّنة ٣٠ فيديو للاختبار بس (الـ feed والـ snap
+وريحة رسالة عدم النت) ومش اختيار توصيات. نفس الشكل بالظبط، والتبديل بينهم إنك
+تشير للملف التاني.
+
+### الرخص
+ملف العيّنة مشتق من بيانات HackerTube (رخصة ODC-By 1.0) — التفاصيل في `NOTICE`.
+البيانات الكاملة مش جزء من المستودع دي. عناوين الفيديوهات وأسماء القنوات حقوق
+أصحابها.
