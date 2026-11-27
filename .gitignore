@@ -1,0 +1,33 @@
+# Zekr (cloud.redseafire.zekr) — build, credential and binary artifacts only.
+# Source, config and the banked paper stay tracked. Written fresh for this app.
+
+# node / vite output and machine junk
+node_modules/
+dist/
+*.local
+*.log
+.DS_Store
+
+# parked release binaries and scratch/build side outputs
+release/
+tmp/
+coverage/
+*.tsbuildinfo
+
+# android / gradle build output (android source stays tracked)
+android/.gradle/
+android/build/
+android/app/build/
+android/.kotlin/
+
+# machine-local and signing-local files; certificates live only on the vault drive
+android/local.properties
+android/keystore.properties
+*.jks
+*.p12
+keystore-info.txt
+
+# bench binaries — file-suffix form only, never a directory pattern, so the text
+# ledger that sits beside them in the paper tree stays tracked.
+auditor/artifacts/**/*.apk
+auditor/artifacts/**/*.sha256
