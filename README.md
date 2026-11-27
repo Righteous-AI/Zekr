@@ -15,8 +15,13 @@ Working today:
 - the Capacitor 8 Android shell: `cloud.redseafire.zekr`, generated `android/`
   project, sync verified
 
+That is the whole list. Run it today and the screen you get is still the Vite
+starter demo (`src/App.tsx` is untouched scaffold code) — no Zekr screen exists yet.
+
 Not built yet:
+- the app screen itself — `src/App.tsx` is still the Vite starter page
 - the reel feed itself (snap scrolling, one-play-at-a-time, offline message)
+- video posters (`hq2.jpg` / `hqdefault.jpg` derivation) and the offline placeholder
 - the settings screen and any categories/tags UI
 - anything TikTok-specific (the schema reserves it; the player code is not written)
 - releases: there is no published APK and no Play Store listing
@@ -41,17 +46,18 @@ Node 22 (see `.nvmrc`).
 
 - no accounts, no sign-in, no analytics, no ads, no trackers
 - the app stores nothing about you and contacts no server of ours
-- videos play inside the official YouTube/TikTok embed players, so **the video
-  itself needs an internet connection** and the platform loads its own assets —
+- videos will play inside the official YouTube/TikTok embed players, so **the video
+  itself will need an internet connection** and the platform loads its own assets —
   that traffic goes between your device and the platform, not to us
-- the reel list is a local file inside the app; browsing the list works offline,
-  and a reel whose embed cannot load shows a clear message instead of a blank screen
+- the reel list will be a local file inside the app, so browsing the list will work
+  offline, and a reel whose embed cannot load will show a clear message instead of a
+  blank screen (the feed that does this is not built yet)
 
 ## Reel list format
 
-`src/data/reels.json` is the feed the app shows. `src/data/reels.sample.json` is a
-30-video **sample** used to develop and test the feed, the snapping, and the offline
-message — it is not a selection of recommended videos.
+`src/data/reels.json` will be the feed the app shows. `src/data/reels.sample.json` is
+a 30-video **sample** for developing and testing the feed, the snapping, and the
+offline message — it is not a selection of recommended videos.
 
 Both files have the same flat shape:
 
@@ -85,11 +91,12 @@ Switch between the sample and the real list with one flag: set `SAMPLE = true` i
 Whether any given video can be embedded is only known at play time — the feed must
 handle a reel that will not play: show a clear message and move on.
 
-### Posters without an API key
+### Posters without an API key (planned, not implemented yet)
 
-The app derives a poster from the video id:
+The feed will derive a poster from the video id:
 `https://i.ytimg.com/vi/<id>/hq2.jpg` (a frame from the middle of the video), with
-`hqdefault.jpg` as fallback, and a neutral placeholder when offline.
+`hqdefault.jpg` as fallback, and a neutral placeholder when offline. No code does
+this today — the feed itself is still unbuilt.
 
 ### Filling titles and channels
 
@@ -126,8 +133,14 @@ MIT — see `LICENSE`.
   بيطلع بمسارات نسبية
 - هيكل أندرويد بـ Capacitor 8 باسم `cloud.redseafire.zekr`
 
+ودول بس. لو شغّلته النهاردة هتشغل صفحة Vite الافتراضية (`src/App.tsx` لسه الكود
+المبدأي) — مفيش أي شاشة بتاعة ذِكْر لسه.
+
 ### اللي لسه ما اتبنىش
+- شاشة التطبيق نفسها — `src/App.tsx` لسه صفحة Vite الافتراضية
 - الـ feed نفسه (الـ snap، تشغيل فيديو واحد في المرة، رسالة "من غير نت")
+- الصور المصغّرة للفيديوهات (`hq2.jpg` و`hqdefault.jpg`) والمكان الفاضلي اللي بيظهر
+  لما الصورة ما تتحملش
 - شاشة الإعدادات وتصفية التصنيفات
 - أي حاجة خاصة بالتيك توك (المخطط مستعدين لها، الكود لسه مش موجود)
 - مفيش APK منشور ومفيش صفحة على Google Play
@@ -135,15 +148,15 @@ MIT — see `LICENSE`.
 ### الخصوصية
 - مفيش حسابات، مفيش تسجيل دخول، مفيش أي analytics أو إعلانات أو تتبّع
 - التطبيق مبيحفظش أي حاجة عنك، ومبيتصلش بأي سيرفر بتاعنا
-- الفيديو بيتمشى جوّه مشغّل المنصة الرسمي، فلذلك **الفيديو نفسه محتاج إنترنت**،
-  والمرور ده بين جهازك والمنصة مش بينا
-- قائمة الفيديوهات ملف جوّه التطبيق، فتصفح القائمة بيشتغل من غير نت، وأي فيديو
-  مشغّله ما حملش بيطلع بدل الشاشة الفاضية رسالة واضحة
+- الفيديو هيمشى جوّه مشغّل المنصة الرسمي، فلذلك **الفيديو نفسه هيحتاج إنترنت**،
+  والمرور ده هيكون بين جهازك والمنصة مش بينا
+- قائمة الفيديوهات هتبقى ملف جوّه التطبيق، فتصفح القائمة هيشتغل من غير نت، وأي فيديو
+  مشغّله ما حملش هيطلع بدل الشاشة الفاضية رسالة واضحة (الـ feed ده لسه ما اتبنىش)
 
 ### ملف الفيديوهات
-`src/data/reels.json` هي القائمة اللي التطبيق بيعرضها،
+`src/data/reels.json` هي القائمة اللي التطبيق هيعرضها،
 و`src/data/reels.sample.json` دي عيّنة ٣٠ فيديو للاختبار بس (الـ feed والـ snap
-وريحة رسالة عدم النت) ومش اختيار توصيات. نفس الشكل بالظبط، والتبديل بينهم إنك
+ورسالة عدم النت) ومش اختيار توصيات. نفس الشكل بالظبط، والتبديل بينهم إنك
 تحط `SAMPLE = true` في ملف `src/data/source.ts`.
 
 ### الرخص

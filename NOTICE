@@ -8,7 +8,7 @@ src/data/reels.sample.json contains a small subset of video metadata derived fro
   (https://github.com/open-index/hacker-news)
 
 Data licence: ODC Attribution License (ODC-By) 1.0
-  https://opendatacommons.org/licenses/odc/1-0/
+  https://opendatacommons.org/licenses/by/1-0/
 
 The full dataset is not included in, and is not redistributed by, this repository.
 Only the fields listed in the README's `zekr-reels-v1` schema are carried over.
