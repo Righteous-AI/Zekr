@@ -10,8 +10,8 @@ Read this before you try it: this repository is the **scaffold**, not the finish
 app.
 
 Working today:
-- the web scaffold: React 18 + Vite + TypeScript + Tailwind, hash routing, builds
-  with relative asset paths (`base: './'`)
+- the web scaffold: React 18 + Vite + TypeScript, builds with relative asset paths
+  (`base: './'`)
 - the Capacitor 8 Android shell: `cloud.redseafire.zekr`, generated `android/`
   project, sync verified
 
@@ -20,6 +20,8 @@ starter demo (`src/App.tsx` is untouched scaffold code) — no Zekr screen exist
 
 Not built yet:
 - the app screen itself — `src/App.tsx` is still the Vite starter page
+- routing and styling wiring: `react-router-dom` and `tailwindcss` are pinned
+  dependencies, but no route and no `@tailwind` directive exists in `src/` yet
 - the reel feed itself (snap scrolling, one-play-at-a-time, offline message)
 - video posters (`hq2.jpg` / `hqdefault.jpg` derivation) and the offline placeholder
 - the settings screen and any categories/tags UI
@@ -129,8 +131,7 @@ MIT — see `LICENSE`.
 بيوتيوب والتيك توك، وكل فيديو بيتشغّل من مشغّل المنصة الرسمي نفسه.
 
 ### اللي شغال دلوقتي
-- هيكل الويب: React 18 وVite وTypeScript وTailwind، routing بالـ hash، والبناء
-  بيطلع بمسارات نسبية
+- هيكل الويب: React 18 وVite وTypeScript، والبناء بيطلع بمسارات نسبية
 - هيكل أندرويد بـ Capacitor 8 باسم `cloud.redseafire.zekr`
 
 ودول بس. لو شغّلته النهاردة هتشغل صفحة Vite الافتراضية (`src/App.tsx` لسه الكود
@@ -138,6 +139,8 @@ MIT — see `LICENSE`.
 
 ### اللي لسه ما اتبنىش
 - شاشة التطبيق نفسها — `src/App.tsx` لسه صفحة Vite الافتراضية
+- توصيل الراوتر والـ Tailwind: المكتبتين مثبتين في `package.json` بس مفيش أي `route`
+  ولا أي `@tailwind` في `src/`
 - الـ feed نفسه (الـ snap، تشغيل فيديو واحد في المرة، رسالة "من غير نت")
 - الصور المصغّرة للفيديوهات (`hq2.jpg` و`hqdefault.jpg`) والمكان الفاضلي اللي بيظهر
   لما الصورة ما تتحملش
