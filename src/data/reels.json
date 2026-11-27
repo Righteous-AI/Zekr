@@ -1,5 +1,5 @@
 {
   "schema": "zekr-reels-v1",
-  "note": "The feed the app shows. Curated by hand; fill titles/channels with scripts/fill-meta.mjs. Set USE_SAMPLE in src/data/source.ts to develop against reels.sample.json instead.",
+  "note": "The feed the app shows. Curated by hand; fill titles/channels with scripts/fill-meta.mjs. Set SAMPLE = true in src/data/source.ts to develop against reels.sample.json instead.",
   "reels": []
 }

@@ -79,8 +79,8 @@ Both files have the same flat shape:
 - `title` / `channel` — filled in at curation time, see below.
 - `tags` / `categories` — plain strings, for filtering later.
 
-Switch between the sample and the real list by pointing the app at the other file;
-the shapes are identical.
+Switch between the sample and the real list with one flag: set `SAMPLE = true` in
+`src/data/source.ts`. The two files have identical shapes.
 
 Whether any given video can be embedded is only known at play time — the feed must
 handle a reel that will not play: show a clear message and move on.
@@ -134,7 +134,7 @@ MIT — see `LICENSE`.
 
 ### الخصوصية
 - مفيش حسابات، مفيش تسجيل دخول، مفيش أي analytics أو إعلانات أو تتبّع
-- التطبيق بيحفظ حاجة عنك وبيتصل بأي سيرفر بتاعنا
+- التطبيق مبيحفظش أي حاجة عنك، ومبيتصلش بأي سيرفر بتاعنا
 - الفيديو بيتمشى جوّه مشغّل المنصة الرسمي، فلذلك **الفيديو نفسه محتاج إنترنت**،
   والمرور ده بين جهازك والمنصة مش بينا
 - قائمة الفيديوهات ملف جوّه التطبيق، فتصفح القائمة بيشتغل من غير نت، وأي فيديو
@@ -144,7 +144,7 @@ MIT — see `LICENSE`.
 `src/data/reels.json` هي القائمة اللي التطبيق بيعرضها،
 و`src/data/reels.sample.json` دي عيّنة ٣٠ فيديو للاختبار بس (الـ feed والـ snap
 وريحة رسالة عدم النت) ومش اختيار توصيات. نفس الشكل بالظبط، والتبديل بينهم إنك
-تشير للملف التاني.
+تحط `SAMPLE = true` في ملف `src/data/source.ts`.
 
 ### الرخص
 ملف العيّنة مشتق من بيانات HackerTube (رخصة ODC-By 1.0) — التفاصيل في `NOTICE`.
