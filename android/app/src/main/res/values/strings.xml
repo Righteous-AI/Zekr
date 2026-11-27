@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Zekr</string>
+    <string name="title_activity_main">Zekr</string>
+    <string name="package_name">cloud.redseafire.zekr</string>
+    <string name="custom_url_scheme">cloud.redseafire.zekr</string>
+</resources>
