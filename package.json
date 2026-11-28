@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run",
+    "check:network": "vitest run tests/network-fence.test.ts"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",
