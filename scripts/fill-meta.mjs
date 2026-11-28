@@ -5,8 +5,9 @@
 //
 //   node scripts/fill-meta.mjs [path/to/reels.json]
 //
-// TikTok has no oEmbed endpoint, so tiktok reels are left alone (curate those
-// fields yourself). Entries that fail to resolve are reported and left untouched.
+// Only YouTube reels resolve: a row whose `platform` is anything else is counted as
+// skipped and left untouched (curate those fields yourself). Entries that fail to
+// resolve are reported and left untouched.
 // The file is rewritten atomically and only if at least one field changed.
 
 import { readFile, writeFile, rename } from 'node:fs/promises';

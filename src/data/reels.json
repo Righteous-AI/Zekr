@@ -1,5 +1,5 @@
 {
   "schema": "zekr-reels-v1",
-  "note": "The feed the app shows. Curated by hand; fill titles/channels with scripts/fill-meta.mjs. Set SAMPLE = true in src/data/source.ts to develop against reels.sample.json instead.",
+  "note": "Curator scratch file, and NOTHING imports it. The app fetches the feed at runtime from https://zekr.theredsea.top/reels.json (option C) — the list is never bundled into the web build or the APK. If a build ever imports this path, the fence in tests/network-fence.test.ts fails on purpose. Fill titles/channels with scripts/fill-meta.mjs while curating.",
   "reels": []
 }
