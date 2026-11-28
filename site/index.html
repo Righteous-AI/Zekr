@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ذكر · ريلز قصيرة بلا ضجيج</title>
+<meta name="description" content="ذكر: تغذية رأسية لمقاطع إسلامية قصيرة من قنوات مختارة على يوتيوب. مشروع مفتوح المصدر قيد البناء.">
+<meta property="og:title" content="ذكر · ريلز قصيرة بلا ضجيج">
+<meta property="og:site_name" content="ذكر">
+<meta property="og:type" content="website">
+<meta property="og:description" content="تغذية رأسية لمقاطع إسلامية قصيرة من قنوات مختارة على يوتيوب. مشروع مفتوح المصدر قيد البناء.">
+<meta name="application-name" content="ذكر">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0a'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='%23c9a96a' font-family='serif'%3E%D8%B0%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --card: #141414;
+    --card-2: #171717;
+    --line: rgba(255, 255, 255, 0.08);
+    --ink: #fafafa;
+    --body: #a3a3a3;
+    --muted: #737373;
+    --accent: #e5484d;
+    --accent-soft: rgba(229, 72, 77, 0.12);
+    --gold: #c9a96a;
+    --gold-soft: rgba(201, 169, 106, 0.1);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--body);
+    font-family: 'Readex Pro', 'Noto Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+    font-weight: 300;
+    line-height: 1.9;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  a { color: inherit; }
+
+  /* ---------- Header ---------- */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(10, 10, 10, 0.82);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand .mark {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 1px solid var(--gold);
+    display: grid; place-items: center;
+    color: var(--gold); font-size: 17px; font-weight: 500;
+    flex-shrink: 0;
+  }
+  .brand .name { color: var(--ink); font-weight: 600; font-size: 16px; line-height: 1.4; }
+  .brand .sub { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+  .nav-right { display: flex; align-items: center; gap: 22px; }
+  nav.links { display: flex; gap: 22px; }
+  nav.links a { color: var(--body); text-decoration: none; font-size: 14px; font-weight: 400; transition: color .2s; }
+  nav.links a:hover { color: var(--ink); }
+  .iconbtn {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 1px solid var(--line); background: var(--card-2);
+    color: var(--body); font-size: 14px; cursor: pointer;
+    display: grid; place-items: center; transition: color .2s, border-color .2s;
+  }
+  .iconbtn:hover { color: var(--gold); border-color: rgba(201,169,106,.45); }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    padding: 84px 0 24px; text-align: center; position: relative;
+    background: radial-gradient(900px 340px at 50% -80px, rgba(201,169,106,.10), transparent 70%);
+  }
+  .pill {
+    display: inline-block; border: 1px solid var(--line); background: var(--card-2);
+    color: var(--body); border-radius: 999px; padding: 7px 18px; font-size: 12.5px; font-weight: 400;
+  }
+  .pill .dot { color: var(--gold); }
+  .wordmark {
+    font-family: 'Amiri', 'Noto Naskh Arabic', 'Traditional Arabic', serif;
+    color: var(--gold); font-size: clamp(64px, 11vw, 104px); font-weight: 700;
+    line-height: 1.1; margin: 22px 0 4px; letter-spacing: 0;
+  }
+  .hero h1 {
+    color: var(--ink); font-size: clamp(26px, 4.4vw, 42px); font-weight: 700;
+    line-height: 1.5; margin: 0 auto 18px; max-width: 760px;
+  }
+  .hero h1 .accent { color: var(--accent); }
+  .hero p { max-width: 620px; margin: 0 auto; font-size: 16.5px; color: var(--body); }
+  .stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 30px; }
+  .stat {
+    border: 1px solid var(--line); background: var(--card); border-radius: 14px;
+    padding: 12px 22px; min-width: 128px; text-align: center;
+  }
+  .stat b { display: block; color: var(--ink); font-size: 21px; font-weight: 600; line-height: 1.5; }
+  .stat span { color: var(--muted); font-size: 12.5px; }
+
+  /* ---------- Sections ---------- */
+  section { padding: 46px 0; scroll-margin-top: 84px; }
+  .sec-head { margin-bottom: 30px; }
+  .sec-head .kicker { color: var(--accent); font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+  .sec-head h2 { color: var(--ink); font-size: 30px; font-weight: 700; line-height: 1.5; }
+  .sec-head p { color: var(--muted); font-size: 15px; margin-top: 6px; max-width: 660px; }
+
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .feat {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 26px 28px;
+  }
+  .feat .ico {
+    width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center;
+    border: 1px solid rgba(201,169,106,.35); color: var(--gold);
+    background: var(--gold-soft); margin-bottom: 14px;
+  }
+  .feat .ico svg { width: 18px; height: 18px; }
+  .feat h3 { color: var(--ink); font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+  .feat p { font-size: 14.5px; color: var(--body); line-height: 1.95; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 34px 36px; }
+  .row {
+    display: flex; align-items: flex-start; gap: 18px;
+    padding: 18px 0; border-top: 1px solid var(--line);
+  }
+  .row:first-child { border-top: 0; padding-top: 0; }
+  .row:last-child { padding-bottom: 0; }
+  .row .txt { flex: 1; }
+  .row .txt b { display: block; color: var(--ink); font-size: 15.5px; font-weight: 500; }
+  .row .txt span { color: var(--muted); font-size: 13.5px; }
+  .state {
+    flex-shrink: 0; border: 1px solid var(--line); border-radius: 999px;
+    padding: 4px 13px; font-size: 12px; color: var(--body); background: var(--card-2); white-space: nowrap;
+  }
+  .state.now { color: var(--gold); border-color: rgba(201,169,106,.45); background: var(--gold-soft); }
+  .state.no { color: var(--muted); }
+  .note {
+    margin-top: 22px; border: 1px dashed rgba(201,169,106,.35); border-radius: 12px;
+    padding: 12px 18px; font-size: 13.5px; color: var(--gold); background: rgba(201,169,106,.05);
+  }
+
+  /* ---------- Channels ---------- */
+  .chan-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+  .search {
+    display: block; width: 100%; max-width: 340px; margin-top: 18px;
+    background: var(--card-2); border: 1px solid var(--line);
+    border-radius: 12px; padding: 11px 16px; color: var(--ink);
+    font-family: inherit; font-size: 14px; font-weight: 300; outline: none;
+    transition: border-color .2s;
+  }
+  .search::placeholder { color: var(--muted); }
+  .search:focus { border-color: rgba(201,169,106,.55); }
+  .chan-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); gap: 12px; margin-top: 26px; }
+  .chan {
+    display: flex; flex-direction: column; justify-content: center; gap: 3px;
+    min-height: 76px; text-decoration: none;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px 18px; transition: border-color .2s, background .2s, transform .2s;
+  }
+  .chan:hover { border-color: rgba(201,169,106,.45); background: var(--card-2); transform: translateY(-2px); }
+  .chan .h.long { font-size: 11.5px; }
+  .chan .h { color: var(--ink); font-size: 13.5px; font-weight: 500; line-height: 1.65; text-align: right; overflow-wrap: anywhere; }
+  .chan .t { color: var(--body); font-size: 12.5px; font-weight: 600; line-height: 1.4; text-align: right; overflow-wrap: anywhere; }
+  .chan .t[hidden] { display: none; }
+  .chan .c { color: var(--muted); font-size: 12.5px; }
+  .chan .c .n { color: var(--body); }
+  .empty { display: none; color: var(--muted); font-size: 14px; margin-top: 24px; }
+  .count-line { color: var(--muted); font-size: 13px; margin-top: 18px; }
+
+  /* ---------- Footer ---------- */
+  footer { border-top: 1px solid var(--line); padding: 40px 0 54px; margin-top: 30px; }
+  .foot { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .foot .fl { color: var(--muted); font-size: 13px; }
+  .foot a { color: var(--body); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .foot a:hover { color: var(--gold); border-color: rgba(201,169,106,.5); }
+  .foot .fr { text-align: left; }
+
+  /* ---------- Light ---------- */
+  body.light {
+    --bg: #efe5cf; --card: #f6efdf; --card-2: #efe7d3;
+    --line: rgba(43,33,23,.14); --ink: #2b2117; --body: #5d5245; --muted: #8a7d6c;
+    --accent: #0d4a35; --accent-soft: rgba(13,74,53,.1);
+    --gold: #a8842f; --gold-soft: rgba(168,132,47,.12);
+  }
+  body.light header { background: rgba(239,229,207,.85); }
+  body.light .hero { background: radial-gradient(900px 340px at 50% -80px, rgba(168,132,47,.14), transparent 70%); }
+  body.light .chan .h, body.light .feat h3, body.light .row .txt b { color: var(--ink); }
+
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: 1fr; }
+    .nav { height: 62px; }
+    .brand .sub { display: none; }
+    nav.links { gap: 16px; }
+    nav.links a { font-size: 13px; }
+    .hero { padding: 64px 0 28px; }
+    .hero p { font-size: 15.5px; }
+    section { padding: 42px 0; }
+    .card { padding: 24px 20px; }
+    .feat { padding: 22px 20px; }
+    .sec-head h2 { font-size: 25px; }
+    .stat { min-width: 0; flex: 1 1 30%; padding: 10px 12px; }
+    .stat b { font-size: 18px; }
+    .chan-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .chan { padding: 12px 13px; }
+    .chan .h { font-size: 12px; }
+    .chan .t { font-size: 11px; }
+    .chan .h.long { font-size: 9px; letter-spacing: -0.2px; }
+    .search { max-width: none; }
+    .foot { flex-direction: column; gap: 14px; }
+    .foot .fr { text-align: right; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .chan:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="brand">
+      <div class="mark">۞</div>
+      <div>
+        <div class="name">ذكر</div>
+        <div class="sub">وَاذْكُر رَّبَّكَ إِذَا نَسِيتَ</div>
+      </div>
+    </div>
+    <div class="nav-right">
+      <nav class="links">
+        <a href="#project">المشروع</a>
+        <a href="#status">الحالة</a>
+        <a href="#channels">القنوات</a>
+      </nav>
+      <button class="iconbtn" id="themeBtn" type="button" aria-label="وضع نهاري" title="وضع نهاري">☀</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section class="hero">
+    <span class="pill"><span class="dot">●</span> نسخة أولى · قيد البناء</span>
+    <div class="wordmark">ذكر</div>
+    <h1>ريلز إسلامية قصيرة، <span class="accent">بلا ضجيج</span>.</h1>
+    <p>تمريرة واحدة لفوق، مقطع واحد يشتغل، ومحتوى من قنوات مختارة على يوتيوب. من غير حساب، ومن غير إعلانات.</p>
+    <div class="stats">
+      <div class="stat"><b>٥٨</b><span>قناة</span></div>
+      <div class="stat"><b>٢٥٬٠٨١</b><span>مقطع قصير</span></div>
+      <div class="stat"><b>يوتيوب</b><span>مصدر واحد فقط</span></div>
+    </div>
+  </section>
+
+  <section id="project">
+    <div class="sec-head">
+      <div class="kicker">المشروع</div>
+      <h2>إيه اللي بيميّزه</h2>
+      <p>قرارات قليلة، وكل واحدة ليها سبب.</p>
+    </div>
+    <div class="grid">
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v17"/><path d="M8.5 7L12 3.5 15.5 7"/><path d="M8.5 17l3.5 3.5 3.5-3.5"/></svg></div>
+        <h3>تمرير عمودي</h3>
+        <p>مقطع واحد في المرة بيملأ الشاشة. يشتغل لوحده، ويتوقف أول ما يخرج منها.</p>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5h4.2l6.6 11h4.2"/><path d="M3 17.5h4.2l6.6-11h4.2"/><path d="M15.6 3.6l2.9 2.9-2.9 2.9"/><path d="M15.6 14.6l2.9 2.9-2.9 2.9"/></svg></div>
+        <h3>خلطة من كل القنوات</h3>
+        <p>التغذية بتخلط مقاطع من كل القنوات، مش قناة واحدة بالترتيب.</p>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.8" y="5" width="18.4" height="14" rx="4.2"/><path d="M10.4 9.4l4.6 2.6-4.6 2.6z" fill="currentColor" stroke="none"/></svg></div>
+        <h3>يوتيوب بس</h3>
+        <p>التشغيل جوه مشغل يوتيوب الرسمي. مفيش تنزيل ولا إعادة نشر لأي مقطع.</p>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M5.9 18.1L18.1 5.9"/></svg></div>
+        <h3>بلا حساب</h3>
+        <p>مفيش تسجيل دخول ولا تتبع ولا إعلانات. التطبيق مش بيعرف مين إنت.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="status">
+    <div class="sec-head">
+      <div class="kicker">الحالة</div>
+      <h2>فين المشروع دلوقتي</h2>
+      <p>الصفحة دي تعريفية. التطبيق نفسه لسه تحت البناء.</p>
+    </div>
+    <div class="card">
+      <div class="row">
+        <div class="txt"><b>الواجهة</b><span>تغذية رأسية، تشغيل مقطع واحد في المرة، وتوقف لما يخرج من الشاشة.</span></div>
+        <span class="state now">قيد البناء</span>
+      </div>
+      <div class="row">
+        <div class="txt"><b>قايمة المقاطع</b><span>بتتبني من يوتيوب على سيرفر خاص، مرة كل يوم، وتتخزن في ملف واحد.</span></div>
+        <span class="state now">قيد الإنشاء</span>
+      </div>
+      <div class="row">
+        <div class="txt"><b>نسخة أندرويد</b><span>مفيش ملف تحميل، ومفيش نشر على المتجر.</span></div>
+        <span class="state no">لم تُنشر</span>
+      </div>
+      <div class="note">مفيش نسخة للتحميل أو التجربة دلوقتي. أول ما تبقى فيه نسخة، هتظهر هنا.</div>
+    </div>
+  </section>
+
+  <section id="channels">
+    <div class="sec-head">
+      <div class="kicker">القنوات</div>
+      <h2>٥٨ قناة مختارة</h2>
+      <p>كلها قنوات يوتيوب. التغذية بتاخد مقاطعها القصيرة بس، مش الفيديوهات الطويلة.</p>
+      <input class="search" id="search" type="search" placeholder="ابحث باسم القناة…" aria-label="ابحث في القنوات">
+    </div>
+    <div class="chan-grid" id="chanGrid">
+    <a class="chan" href="https://www.youtube.com/@tafsircenter" target="_blank" rel="noopener noreferrer" data-h="tafsircenter" data-cid="UCzPBBUB3SQlDx7EO00YawkQ">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@tafsircenter</span>
+      <span class="c"><span class="n">٤٬٦٧٤</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@itsthequranofficial" target="_blank" rel="noopener noreferrer" data-h="itsthequranofficial" data-cid="UCCy0qwIz722Gi2MtjYlrQeg">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@itsthequranofficial</span>
+      <span class="c"><span class="n">١٠</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@sherifali" target="_blank" rel="noopener noreferrer" data-h="sherifali" data-cid="UC562PEzdpMULIOtinS79mzw">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@sherifali</span>
+      <span class="c"><span class="n">٢١٠</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@Fahem.Podcast" target="_blank" rel="noopener noreferrer" data-h="fahem.podcast" data-cid="UCuIayeub56xP83u7u-_d-SQ">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@Fahem.Podcast</span>
+      <span class="c"><span class="n">٣٢٢</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@TheMuslimLantern" target="_blank" rel="noopener noreferrer" data-h="themuslimlantern" data-cid="UCeCAQhKbU2ETNWxWxB94HgA">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@TheMuslimLantern</span>
+      <span class="c"><span class="n">٣١٩</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@Albyyinah" target="_blank" rel="noopener noreferrer" data-h="albyyinah" data-cid="UCh4tVr9X09Cq2o1u3JimzJQ">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@Albyyinah</span>
+      <span class="c"><span class="n">٦٥</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@AntiShubohat.2" target="_blank" rel="noopener noreferrer" data-h="antishubohat.2" data-cid="UCCJajbXPVwdRHOo2JSB36Ww">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@AntiShubohat.2</span>
+      <span class="c"><span class="n">٢٥٧</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@-hossammustafa5482" target="_blank" rel="noopener noreferrer" data-h="-hossammustafa5482" data-cid="UCKvK8ziwYwvZxgck4-Z6OFg">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@-hossammustafa5482</span>
+      <span class="c"><span class="n">٣٦٢</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@7usaini7" target="_blank" rel="noopener noreferrer" data-h="7usaini7" data-cid="UC-PTiHEZnsponbqlmRIxfpw">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@7usaini7</span>
+      <span class="c"><span class="n">١٣٨</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@%D9%82%D9%86%D8%A7%D8%A9%D8%A3%D9%85%D8%AC%D8%AF%D8%B3%D9%85%D9%8A%D8%B1%D8%A7%D9%84%D8%B9%D9%84%D9%85%D9%8A%D8%A9" target="_blank" rel="noopener noreferrer" data-h="قناةأمجدسميرالعلمية" data-cid="UCoFflcHXUS78RlNMQJDbNGw">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@قناةأمجدسميرالعلمية</span>
+      <span class="c"><span class="n">٤٦</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@IrchadCenter" target="_blank" rel="noopener noreferrer" data-h="irchadcenter" data-cid="UCWvP9V37qxB7ah9NwU6qnUQ">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@IrchadCenter</span>
+      <span class="c"><span class="n">٤٠٤</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@amgad_samir" target="_blank" rel="noopener noreferrer" data-h="amgad_samir" data-cid="UC_FFy2YxiElNMba-t-6VwTA">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@amgad_samir</span>
+      <span class="c"><span class="n">٤٣٦</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@eyadqunaibi" target="_blank" rel="noopener noreferrer" data-h="eyadqunaibi" data-cid="UCahYlNszeMy_PHffYvgAOHg">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@eyadqunaibi</span>
+      <span class="c"><span class="n">١٦٠</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@YasserMamdouh" target="_blank" rel="noopener noreferrer" data-h="yassermamdouh" data-cid="UC4a5m_aUZQ-PARanwoOKHAw">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@YasserMamdouh</span>
+      <span class="c"><span class="n">١٩١</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@%D9%85%D8%AD%D9%85%D8%AF%D8%B3%D8%B9%D8%AF-%D9%834%D8%AD5%D8%B6" target="_blank" rel="noopener noreferrer" data-h="محمدسعد-ك4ح5ض" data-cid="UCyHf4Gxl_51Pk_Ene7DDUng">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@محمدسعد-ك4ح5ض</span>
+      <span class="c"><span class="n">٣</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@samirmoustafa" target="_blank" rel="noopener noreferrer" data-h="samirmoustafa" data-cid="UCch6Y4YgssEzMa4Q5zw4xjw">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@samirmoustafa</span>
+      <span class="c"><span class="n">٦٦٥</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@Dr.Ibrahem_Emam" target="_blank" rel="noopener noreferrer" data-h="dr.ibrahem_emam" data-cid="UC6lo-OOraLw7uX94V2XKNnA">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@Dr.Ibrahem_Emam</span>
+      <span class="c"><span class="n">١١١</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@ummahtoon" target="_blank" rel="noopener noreferrer" data-h="ummahtoon" data-cid="UChL1Rckcbcctqe3x4ONiZ6g">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@ummahtoon</span>
+      <span class="c"><span class="n">٩٧</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@tarteelai" target="_blank" rel="noopener noreferrer" data-h="tarteelai" data-cid="UCnFVLgJVA-dxmPkuKuJsiCA">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@tarteelai</span>
+      <span class="c"><span class="n">٨٣٤</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@MasjidRibat" target="_blank" rel="noopener noreferrer" data-h="masjidribat" data-cid="UCnzKGLxxwGvSSn5J85U_aOg">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@MasjidRibat</span>
+      <span class="c"><span class="n">٢٢٨</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@%D8%AF.%D9%84%D8%A8%D9%8A%D8%A8%D9%86%D8%AC%D9%8A%D8%A8%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87" target="_blank" rel="noopener noreferrer" data-h="د.لبيبنجيبعبدالله" data-cid="UCEsFDortwC9NiZhmpW8duBw">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@د.لبيبنجيبعبدالله</span>
+      <span class="c"><span class="n">١٠</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@DrHazemShouman" target="_blank" rel="noopener noreferrer" data-h="drhazemshouman" data-cid="UCPuLTQ4ftEgpxfdSlN3Guhg">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@DrHazemShouman</span>
+      <span class="c"><span class="n">٧٩٩</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@elkamali" target="_blank" rel="noopener noreferrer" data-h="elkamali" data-cid="UCASAOTD6fMPEg8jmO4nPblQ">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@elkamali</span>
+      <span class="c"><span class="n">٥٦</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@eld3wah" target="_blank" rel="noopener noreferrer" data-h="eld3wah" data-cid="UCAtyqlk0W-dkea057reA9cw">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@eld3wah</span>
+      <span class="c"><span class="n">٣٦٧</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@alsayegTV" target="_blank" rel="noopener noreferrer" data-h="alsayegtv" data-cid="UCgi0FKLn_P3dAyX-B7Ce6SA">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@alsayegTV</span>
+      <span class="c"><span class="n">٤٤٦</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@ArchiveOfDuaat" target="_blank" rel="noopener noreferrer" data-h="archiveofduaat" data-cid="UC5fDvuLnLPQcKiyHK6xKvZw">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@ArchiveOfDuaat</span>
+      <span class="c"><span class="n">٩٢</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@nawafedar" target="_blank" rel="noopener noreferrer" data-h="nawafedar" data-cid="UCBcLf1KYcb5h2j2GszqtihA">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@nawafedar</span>
+      <span class="c"><span class="n">٩٩٣</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@maqrakkhalid" target="_blank" rel="noopener noreferrer" data-h="maqrakkhalid" data-cid="UC2YbBjsy-7vD-_Smjgb5ViA">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@maqrakkhalid</span>
+      <span class="c"><span class="n">١٩</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@LamasatTarbawiya" target="_blank" rel="noopener noreferrer" data-h="lamasattarbawiya" data-cid="UCBrCa4cLvcXcigQ7rtqxnsg">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@LamasatTarbawiya</span>
+      <span class="c"><span class="n">٢٦٧</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@mohelghaleez" target="_blank" rel="noopener noreferrer" data-h="mohelghaleez" data-cid="UC87hmYpPnVdgmv4bvs0V-eg">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@mohelghaleez</span>
+      <span class="c"><span class="n">٧٥٧</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@SaudiQuranTv" target="_blank" rel="noopener noreferrer" data-h="saudiqurantv" data-cid="UCos52azQNBgW63_9uDJoPDA">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@SaudiQuranTv</span>
+      <span class="c"><span class="n">١٥</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@almunajjid" target="_blank" rel="noopener noreferrer" data-h="almunajjid" data-cid="UCEtzpou7x4iq1r8PxSAcZxQ">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@almunajjid</span>
+      <span class="c"><span class="n">٦٣٥</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@alfaezon" target="_blank" rel="noopener noreferrer" data-h="alfaezon" data-cid="UClow5cqIVnkPyv595wyL18g">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@alfaezon</span>
+      <span class="c"><span class="n">٣٦٧</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@TarikhStan" target="_blank" rel="noopener noreferrer" data-h="tarikhstan" data-cid="UC-4-KHSUKDlreMZ3oki2BLA">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@TarikhStan</span>
+      <span class="c"><span class="n">١٤٨</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@OneMessageFoundation" target="_blank" rel="noopener noreferrer" data-h="onemessagefoundation" data-cid="UCvJyEIx_it2jFYP5M1OzGng">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@OneMessageFoundation</span>
+      <span class="c"><span class="n">١٬٨٢٦</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@Algoayme" target="_blank" rel="noopener noreferrer" data-h="algoayme" data-cid="UCCZGMwUGN1SljcnHeiBlThA">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@Algoayme</span>
+      <span class="c"><span class="n">٢٢</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@Drzakirchannel" target="_blank" rel="noopener noreferrer" data-h="drzakirchannel" data-cid="UC3YmP7nqf514I1zh1eVbzrA">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@Drzakirchannel</span>
+      <span class="c"><span class="n">٢٬٠٦٥</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@Lisanun_Mobeen" target="_blank" rel="noopener noreferrer" data-h="lisanun_mobeen" data-cid="UCetbPXG0MgVukVfcPIitE8Q">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@Lisanun_Mobeen</span>
+      <span class="c"><span class="n">٤٨</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@FreeQuranEducation" target="_blank" rel="noopener noreferrer" data-h="freequraneducation" data-cid="UCNdUFOtzSx3FS71pHkQLxhQ">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@FreeQuranEducation</span>
+      <span class="c"><span class="n">٨٢٤</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@alghanim1444" target="_blank" rel="noopener noreferrer" data-h="alghanim1444" data-cid="UCcM3bCbAP7AF6K5Zzqsd-3g">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@alghanim1444</span>
+      <span class="c"><span class="n">٢٣٠</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@TamayyuzCenter" target="_blank" rel="noopener noreferrer" data-h="tamayyuzcenter" data-cid="UCD1bbG7YdhjhwFHKWiBiD_g">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@TamayyuzCenter</span>
+      <span class="c"><span class="n">٢٠١</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@islamweb" target="_blank" rel="noopener noreferrer" data-h="islamweb" data-cid="UCeH0M5ZjsNE1BDBs-AeH4sA">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@islamweb</span>
+      <span class="c"><span class="n">٥١</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@TarteelArabic" target="_blank" rel="noopener noreferrer" data-h="tarteelarabic" data-cid="UCHVX6sawuLNAuRbJdfruXVA">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@TarteelArabic</span>
+      <span class="c"><span class="n">٨٨٠</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@alsayyed_ah" target="_blank" rel="noopener noreferrer" data-h="alsayyed_ah" data-cid="UC7AbKZa30XPMInZIsViiBOQ">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@alsayyed_ah</span>
+      <span class="c"><span class="n">٩٩</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@Alrashed1231" target="_blank" rel="noopener noreferrer" data-h="alrashed1231" data-cid="UCzlegKGuJ7NNt-amwTC6Jhw">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@Alrashed1231</span>
+      <span class="c"><span class="n">١٬٨٨٧</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@kareemahelmy" target="_blank" rel="noopener noreferrer" data-h="kareemahelmy" data-cid="UCd6XxjACYBnyw6znN3vXj4Q">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@kareemahelmy</span>
+      <span class="c"><span class="n">٦</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@newmuslimss" target="_blank" rel="noopener noreferrer" data-h="newmuslimss" data-cid="UCZVyxrYVbLIU0TZX__S81fg">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@newmuslimss</span>
+      <span class="c"><span class="n">٥٥١</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@Moneim88" target="_blank" rel="noopener noreferrer" data-h="moneim88" data-cid="UCXCW1dYyu-PAUDx8MMr19Yw">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@Moneim88</span>
+      <span class="c"><span class="n">٥٤١</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@abu_eleneen" target="_blank" rel="noopener noreferrer" data-h="abu_eleneen" data-cid="UCMCbeDAPljiRzXEb_Q3x0WA">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@abu_eleneen</span>
+      <span class="c"><span class="n">٢١٤</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@MaknonOrgSa" target="_blank" rel="noopener noreferrer" data-h="maknonorgsa" data-cid="UC5d9koHFoAas09oRar8Wlpg">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@MaknonOrgSa</span>
+      <span class="c"><span class="n">٢٢٨</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@dr.mohamedrabieenosier.8835" target="_blank" rel="noopener noreferrer" data-h="dr.mohamedrabieenosier.8835" data-cid="UCWNQ8fBise1Fzi8jiVgOp8w">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h long" dir="auto">@dr.mohamedrabieenosier.8835</span>
+      <span class="c"><span class="n">٤٤</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@Academyatmajaleselquran" target="_blank" rel="noopener noreferrer" data-h="academyatmajaleselquran" data-cid="UCxLL2cMFZ1k73NFQdSAt7-g">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h long" dir="auto">@Academyatmajaleselquran</span>
+      <span class="c"><span class="n">٣</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@Abgadiyat" target="_blank" rel="noopener noreferrer" data-h="abgadiyat" data-cid="UCSe9e0WmSR5kZolB8N-5hig">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@Abgadiyat</span>
+      <span class="c"><span class="n">٦٤</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@sawtonfasee7" target="_blank" rel="noopener noreferrer" data-h="sawtonfasee7" data-cid="UCsAFesZWPDdfPAzNeSOiE1w">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@sawtonfasee7</span>
+      <span class="c"><span class="n">٧٤</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@MongizAlsaqqar" target="_blank" rel="noopener noreferrer" data-h="mongizalsaqqar" data-cid="UCF9Hx3hIbZoTT0Sf7Cw1XZQ">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@MongizAlsaqqar</span>
+      <span class="c"><span class="n">٤٥</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@DrrAltarefe" target="_blank" rel="noopener noreferrer" data-h="drraltarefe" data-cid="UCe5zP81DqhheRRg3aRq4zXw">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@DrrAltarefe</span>
+      <span class="c"><span class="n">٥</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@way2allahcom" target="_blank" rel="noopener noreferrer" data-h="way2allahcom" data-cid="UC2iUAy5i4kNR2Q9pckZ3pWQ">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@way2allahcom</span>
+      <span class="c"><span class="n">٥٦٧</span> مقطع قصير</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@KareemEsmail" target="_blank" rel="noopener noreferrer" data-h="kareemesmail" data-cid="UCsQqxYEBQHILQS237kcoDKw">
+      <span class="t" dir="auto" hidden></span>
+      <span class="h" dir="auto">@KareemEsmail</span>
+      <span class="c"><span class="n">١٠٣</span> مقطع قصير</span>
+    </a>
+    </div>
+    <div class="empty" id="empty">مفيش قناة بالاسم ده.</div>
+    <div class="count-line" id="countLine"></div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="wrap foot">
+    <div class="fl">
+      ذكر · مشروع مفتوح المصدر، رخصة MIT · <a href="https://github.com/Righteous-AI/Zekr" target="_blank" rel="noopener noreferrer">المستودع على GitHub</a>
+    </div>
+    <div class="fl fr">
+      كل مقطع ملك صاحبه وبيتشغل من يوتيوب · مفيش أي ارتباط رسمي بيوتيوب · قايمة القنوات محدّثة ٢٨ نوفمبر ٢٠٢٦
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var themeBtn = document.getElementById('themeBtn');
+  function paintTheme(light) {
+    themeBtn.textContent = light ? '☾' : '☀';
+    themeBtn.setAttribute('aria-label', light ? 'وضع ليلي' : 'وضع نهاري');
+    themeBtn.title = light ? 'وضع ليلي' : 'وضع نهاري';
+  }
+  try { if (localStorage.getItem('sw-theme') === 'light') { document.body.classList.add('light'); } } catch (e) {}
+  paintTheme(document.body.classList.contains('light'));
+  themeBtn.addEventListener('click', function () {
+    var light = document.body.classList.toggle('light');
+    paintTheme(light);
+    try { localStorage.setItem('sw-theme', light ? 'light' : 'dark'); } catch (e) {}
+  });
+
+  var input = document.getElementById('search');
+  var grid = document.getElementById('chanGrid');
+  var cards = Array.prototype.slice.call(grid.querySelectorAll('.chan'));
+  var empty = document.getElementById('empty');
+  var countLine = document.getElementById('countLine');
+  var total = cards.length;
+  var ar = function (n) {
+    var d = '٠١٢٣٤٥٦٧٨٩', s = String(n), o = '';
+    for (var i = 0; i < s.length; i++) o += d[+s[i]];
+    return o;
+  };
+  function apply() {
+    var q = input.value.trim().toLowerCase().replace(/^@/, '');
+    var shown = 0;
+    cards.forEach(function (c) {
+      var name = c.getAttribute('data-t') || '';
+      var hit = !q || c.getAttribute('data-h').toLowerCase().indexOf(q) !== -1 || name.indexOf(q) !== -1;
+      c.style.display = hit ? '' : 'none';
+      if (hit) shown++;
+    });
+    empty.style.display = shown ? 'none' : 'block';
+    countLine.textContent = q ? (ar(shown) + ' من ' + ar(total) + ' قناة') : '';
+  }
+  input.addEventListener('input', apply);
+
+  // Channel display names come from the same-origin feed, joined on the channelId this page
+  // embeds per card (the feed's row shape carries channelId/channelTitle and no handle).
+  // Deliberately silent: a missing feed, a non-2xx response, unparseable JSON, or a channel the
+  // feed does not mention all leave that card showing its @handle alone. Nothing here retries,
+  // logs, or reaches any host but this one.
+  fetch('/reels.json', { credentials: 'omit' })
+    .then(function (r) {
+      if (!r.ok) { throw new Error('feed-not-available') }
+      return r.json()
+    })
+    .then(function (feed) {
+      var rows = Array.isArray(feed) ? feed : (feed && Array.isArray(feed.reels) ? feed.reels : [])
+      var byId = {}, byHandle = {}
+      rows.forEach(function (row) {
+        if (!row) { return }
+        var title = typeof row.channelTitle === 'string' ? row.channelTitle.trim() : ''
+        if (!title) { return }
+        if (typeof row.channelId === 'string' && !byId[row.channelId]) { byId[row.channelId] = title }
+        var raw = typeof row.channelHandle === 'string' ? row.channelHandle
+          : (typeof row.handle === 'string' ? row.handle : '')
+        var h = raw.replace(/^@/, '').toLowerCase()
+        if (h && !byHandle[h]) { byHandle[h] = title }
+      })
+      var filled = 0
+      cards.forEach(function (c) {
+        var el = c.querySelector('.t')
+        if (!el) { return }
+        var title = byId[c.getAttribute('data-cid')] || byHandle[(c.getAttribute('data-h') || '').toLowerCase()]
+        if (!title) { return }
+        el.textContent = title
+        el.removeAttribute('hidden')
+        c.setAttribute('data-t', title.toLowerCase())
+        filled += 1
+      })
+      // Re-run the filter so a name typed before the feed landed still matches.
+      apply()
+      void filled
+    })
+    .catch(function () { /* silent: @handle-only display is the designed fallback */ })
+})();
+</script>
+</body>
+</html>
