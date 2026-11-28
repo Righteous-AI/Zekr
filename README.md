@@ -42,9 +42,13 @@ Working today:
     rather than pass blind.
 
   This adds no network behaviour of its own: it is a guard that turns red if direct
-  media access ever appears. Two forms are known to pass today and are being closed in
-  a follow-up commit: a nested `http://` endpoint inside an allow-listed `https://`
-  value, and a leading-dot host such as `https://.youtube.com/x`.
+  media access ever appears. A host that starts with a dot (`https://.youtube.com/x`)
+  is rejected, and so is a nested `http://` endpoint smuggled inside an allow-listed
+  `https://` value. Two forms are knowingly NOT covered yet, and the test asserts that
+  fact out loud so the day they get covered cannot pass silently: a nested
+  protocol-relative endpoint (`…&u=//evil.example/x`), and a nested origin inside a file
+  under `src/lib/embeds/`. Both wait for the scheme-agnostic extractor that arrives when
+  sanctioned hosts first appear in code.
 
 That is the whole list. Run it today and you get a black screen with the word
 "Zekr" on it: the shell, the router and the styling pipeline are real, the feed
@@ -187,9 +191,12 @@ MIT — see `LICENSE`.
     فاضل زي ما كُتب.
   - لو `src/` مش موجود أو ملف بيانات مابقريش، البوابة بتفشل بدل ما تعدّي وهي عمياء.
 
-  ده ما بيضيفش أي سلوك شبكة؛ هو حارس يحمّر لو أي وصول ميديا مباشر ظهر. فيه شكلين لسه
-  بيعدّوا دلوقتي والبيعلاجوا في commit جاي: عنوان `http://` مخبّي جوه قيمة `https://`
-  مرخّصة، وhost بيبدأ بنقطة زي `https://.youtube.com/x`.
+  ده ما بيضيفش أي سلوك شبكة؛ هو حارس يحمّر لو أي وصول ميديا مباشر ظهر. أي host بيبدأ
+  بنقطة زي `https://.youtube.com/x` مرفوض، وأي عنوان `http://` مخبّي جوه قيمة `https://`
+  مرخّصة مرفوض كمان. فيه شكلين معروف إنهم برّا التغطية لسه، والاختبار بيقول كده صراحة
+  عشان يوم ما يتغطّوا ما يعدّيش في صمت: عنوان protocol-relative مخبّي جوه قيمة زي
+  `…&u=//evil.example/x`، وعنوان فيّب جوه ملف تحت `src/lib/embeds/`. الاتنين مستنيين
+  الـ extractor اللي بيمسح كل البروتوكولات، واللي هييجي مع إدخال المواقع المرخّصة في الكود.
 
 ودول بس. لو شغّلته النهاردة هتشوف شاشة سودا فيها كلمة "Zekr": الهيكل والراوتر
 وماكين التنسيق موجودين فعليًا، الـ feed لسه مش موجود.
