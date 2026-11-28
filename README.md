@@ -14,14 +14,18 @@ Working today:
   (`base: './'`)
 - the Capacitor 8 Android shell: `cloud.redseafire.zekr`, generated `android/`
   project, sync verified
+- Tailwind 3 wiring: `tailwind.config.js`, `postcss.config.js`, and `src/index.css`
+  carrying the three `@tailwind` directives. The built CSS contains Tailwind's
+  preflight, so the pipeline reaches the bundle. Nothing is styled with it yet —
+  the starter page is unstyled scaffold, and the build currently warns
+  "No utility classes were detected in your source files", which is true today.
 
 That is the whole list. Run it today and the screen you get is still the Vite
 starter demo (`src/App.tsx` is untouched scaffold code) — no Zekr screen exists yet.
 
 Not built yet:
 - the app screen itself — `src/App.tsx` is still the Vite starter page
-- routing and styling wiring: `react-router-dom` and `tailwindcss` are pinned
-  dependencies, but no route and no `@tailwind` directive exists in `src/` yet
+- routing: `react-router-dom` is a pinned dependency, but no route exists in `src/` yet
 - the reel feed itself (snap scrolling, one-play-at-a-time, offline message)
 - video posters (`hq2.jpg` / `hqdefault.jpg` derivation) and the offline placeholder
 - the settings screen and any categories/tags UI
@@ -133,14 +137,17 @@ MIT — see `LICENSE`.
 ### اللي شغال دلوقتي
 - هيكل الويب: React 18 وVite وTypeScript، والبناء بيطلع بمسارات نسبية
 - هيكل أندرويد بـ Capacitor 8 باسم `cloud.redseafire.zekr`
+- توصيل Tailwind 3: ملفين إعداد و`src/index.css` اللي فيه الثلاثة
+  `@tailwind` directives، والـ CSS اللي بيطلع من البناء فيه Tailwind preflight.
+  مافيش حاجة متتنسّقة بيه لسه — صفحة Vite الافتراضية زي ما هي، والبناء
+  بينبّه «No utility classes were detected in your source files» وده صحيح النهاردة.
 
 ودول بس. لو شغّلته النهاردة هتشغل صفحة Vite الافتراضية (`src/App.tsx` لسه الكود
 المبدأي) — مفيش أي شاشة بتاعة ذِكْر لسه.
 
 ### اللي لسه ما اتبنىش
 - شاشة التطبيق نفسها — `src/App.tsx` لسه صفحة Vite الافتراضية
-- توصيل الراوتر والـ Tailwind: المكتبتين مثبتين في `package.json` بس مفيش أي `route`
-  ولا أي `@tailwind` في `src/`
+- توصيل الراوتر: `react-router-dom` مثبت في `package.json` بس مفيش أي `route` في `src/`
 - الـ feed نفسه (الـ snap، تشغيل فيديو واحد في المرة، رسالة "من غير نت")
 - الصور المصغّرة للفيديوهات (`hq2.jpg` و`hqdefault.jpg`) والمكان الفاضلي اللي بيظهر
   لما الصورة ما تتحملش
