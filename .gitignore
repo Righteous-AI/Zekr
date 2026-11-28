@@ -40,8 +40,13 @@ auditor/
 
 # third-party datasets stay OUT of the repo (see NOTICE for the licence of the
 # tiny sample that ships under src/data/) — root-anchored on purpose: an
-# unanchored `data/` would also swallow src/data/
-/data/
+# unanchored `data/` would also swallow src/data/. Written as `/data/*` rather
+# than `/data/` so exactly one tracked file can be excepted: git cannot re-include
+# a file whose parent directory is itself excluded (measured in a scratch repo).
+# The exception is the operator's curated channel list, nothing else, and a new
+# file in data/ is ignored by default unless a line like this names it.
+/data/*
+!/data/zekr-sources.json
 *.jsonl
 *.npy
 *.zip

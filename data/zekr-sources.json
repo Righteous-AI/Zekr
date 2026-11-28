@@ -1,0 +1,470 @@
+{
+  "schema": "zekr-sources-v1",
+  "generated": "2026-11-28",
+  "youtube_channels": [
+    {
+      "handle": "tafsircenter",
+      "channelId": "UCzPBBUB3SQlDx7EO00YawkQ",
+      "shortsPlaylistId": "UUSHzPBBUB3SQlDx7EO00YawkQ",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 4674
+    },
+    {
+      "handle": "itsthequranofficial",
+      "channelId": "UCCy0qwIz722Gi2MtjYlrQeg",
+      "shortsPlaylistId": "UUSHCy0qwIz722Gi2MtjYlrQeg",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 10
+    },
+    {
+      "handle": "sherifali",
+      "channelId": "UC562PEzdpMULIOtinS79mzw",
+      "shortsPlaylistId": "UUSH562PEzdpMULIOtinS79mzw",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 210
+    },
+    {
+      "handle": "Fahem.Podcast",
+      "channelId": "UCuIayeub56xP83u7u-_d-SQ",
+      "shortsPlaylistId": "UUSHuIayeub56xP83u7u-_d-SQ",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 322
+    },
+    {
+      "handle": "TheMuslimLantern",
+      "channelId": "UCeCAQhKbU2ETNWxWxB94HgA",
+      "shortsPlaylistId": "UUSHeCAQhKbU2ETNWxWxB94HgA",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 319
+    },
+    {
+      "handle": "Albyyinah",
+      "channelId": "UCh4tVr9X09Cq2o1u3JimzJQ",
+      "shortsPlaylistId": "UUSHh4tVr9X09Cq2o1u3JimzJQ",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 65
+    },
+    {
+      "handle": "AntiShubohat.2",
+      "channelId": "UCCJajbXPVwdRHOo2JSB36Ww",
+      "shortsPlaylistId": "UUSHCJajbXPVwdRHOo2JSB36Ww",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 257
+    },
+    {
+      "handle": "-hossammustafa5482",
+      "channelId": "UCKvK8ziwYwvZxgck4-Z6OFg",
+      "shortsPlaylistId": "UUSHKvK8ziwYwvZxgck4-Z6OFg",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 362
+    },
+    {
+      "handle": "7usaini7",
+      "channelId": "UC-PTiHEZnsponbqlmRIxfpw",
+      "shortsPlaylistId": "UUSH-PTiHEZnsponbqlmRIxfpw",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 138
+    },
+    {
+      "handle": "قناةأمجدسميرالعلمية",
+      "channelId": "UCoFflcHXUS78RlNMQJDbNGw",
+      "shortsPlaylistId": "UUSHoFflcHXUS78RlNMQJDbNGw",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 46
+    },
+    {
+      "handle": "IrchadCenter",
+      "channelId": "UCWvP9V37qxB7ah9NwU6qnUQ",
+      "shortsPlaylistId": "UUSHWvP9V37qxB7ah9NwU6qnUQ",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 404
+    },
+    {
+      "handle": "amgad_samir",
+      "channelId": "UC_FFy2YxiElNMba-t-6VwTA",
+      "shortsPlaylistId": "UUSH_FFy2YxiElNMba-t-6VwTA",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 436
+    },
+    {
+      "handle": "eyadqunaibi",
+      "channelId": "UCahYlNszeMy_PHffYvgAOHg",
+      "shortsPlaylistId": "UUSHahYlNszeMy_PHffYvgAOHg",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 160
+    },
+    {
+      "handle": "YasserMamdouh",
+      "channelId": "UC4a5m_aUZQ-PARanwoOKHAw",
+      "shortsPlaylistId": "UUSH4a5m_aUZQ-PARanwoOKHAw",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 191
+    },
+    {
+      "handle": "محمدسعد-ك4ح5ض",
+      "channelId": "UCyHf4Gxl_51Pk_Ene7DDUng",
+      "shortsPlaylistId": "UUSHyHf4Gxl_51Pk_Ene7DDUng",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 3
+    },
+    {
+      "handle": "samirmoustafa",
+      "channelId": "UCch6Y4YgssEzMa4Q5zw4xjw",
+      "shortsPlaylistId": "UUSHch6Y4YgssEzMa4Q5zw4xjw",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 665
+    },
+    {
+      "handle": "Dr.Ibrahem_Emam",
+      "channelId": "UC6lo-OOraLw7uX94V2XKNnA",
+      "shortsPlaylistId": "UUSH6lo-OOraLw7uX94V2XKNnA",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 111
+    },
+    {
+      "handle": "ummahtoon",
+      "channelId": "UChL1Rckcbcctqe3x4ONiZ6g",
+      "shortsPlaylistId": "UUSHhL1Rckcbcctqe3x4ONiZ6g",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 97
+    },
+    {
+      "handle": "tarteelai",
+      "channelId": "UCnFVLgJVA-dxmPkuKuJsiCA",
+      "shortsPlaylistId": "UUSHnFVLgJVA-dxmPkuKuJsiCA",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 834
+    },
+    {
+      "handle": "MasjidRibat",
+      "channelId": "UCnzKGLxxwGvSSn5J85U_aOg",
+      "shortsPlaylistId": "UUSHnzKGLxxwGvSSn5J85U_aOg",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 228
+    },
+    {
+      "handle": "د.لبيبنجيبعبدالله",
+      "channelId": "UCEsFDortwC9NiZhmpW8duBw",
+      "shortsPlaylistId": "UUSHEsFDortwC9NiZhmpW8duBw",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 10
+    },
+    {
+      "handle": "DrHazemShouman",
+      "channelId": "UCPuLTQ4ftEgpxfdSlN3Guhg",
+      "shortsPlaylistId": "UUSHPuLTQ4ftEgpxfdSlN3Guhg",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 799
+    },
+    {
+      "handle": "elkamali",
+      "channelId": "UCASAOTD6fMPEg8jmO4nPblQ",
+      "shortsPlaylistId": "UUSHASAOTD6fMPEg8jmO4nPblQ",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 56
+    },
+    {
+      "handle": "eld3wah",
+      "channelId": "UCAtyqlk0W-dkea057reA9cw",
+      "shortsPlaylistId": "UUSHAtyqlk0W-dkea057reA9cw",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 367
+    },
+    {
+      "handle": "alsayegTV",
+      "channelId": "UCgi0FKLn_P3dAyX-B7Ce6SA",
+      "shortsPlaylistId": "UUSHgi0FKLn_P3dAyX-B7Ce6SA",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 446
+    },
+    {
+      "handle": "ArchiveOfDuaat",
+      "channelId": "UC5fDvuLnLPQcKiyHK6xKvZw",
+      "shortsPlaylistId": "UUSH5fDvuLnLPQcKiyHK6xKvZw",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 92
+    },
+    {
+      "handle": "nawafedar",
+      "channelId": "UCBcLf1KYcb5h2j2GszqtihA",
+      "shortsPlaylistId": "UUSHBcLf1KYcb5h2j2GszqtihA",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 993
+    },
+    {
+      "handle": "maqrakkhalid",
+      "channelId": "UC2YbBjsy-7vD-_Smjgb5ViA",
+      "shortsPlaylistId": "UUSH2YbBjsy-7vD-_Smjgb5ViA",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 19
+    },
+    {
+      "handle": "LamasatTarbawiya",
+      "channelId": "UCBrCa4cLvcXcigQ7rtqxnsg",
+      "shortsPlaylistId": "UUSHBrCa4cLvcXcigQ7rtqxnsg",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 267
+    },
+    {
+      "handle": "mohelghaleez",
+      "channelId": "UC87hmYpPnVdgmv4bvs0V-eg",
+      "shortsPlaylistId": "UUSH87hmYpPnVdgmv4bvs0V-eg",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 757
+    },
+    {
+      "handle": "SaudiQuranTv",
+      "channelId": "UCos52azQNBgW63_9uDJoPDA",
+      "shortsPlaylistId": "UUSHos52azQNBgW63_9uDJoPDA",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 15
+    },
+    {
+      "handle": "almunajjid",
+      "channelId": "UCEtzpou7x4iq1r8PxSAcZxQ",
+      "shortsPlaylistId": "UUSHEtzpou7x4iq1r8PxSAcZxQ",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 635
+    },
+    {
+      "handle": "alfaezon",
+      "channelId": "UClow5cqIVnkPyv595wyL18g",
+      "shortsPlaylistId": "UUSHlow5cqIVnkPyv595wyL18g",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 367
+    },
+    {
+      "handle": "TarikhStan",
+      "channelId": "UC-4-KHSUKDlreMZ3oki2BLA",
+      "shortsPlaylistId": "UUSH-4-KHSUKDlreMZ3oki2BLA",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 148
+    },
+    {
+      "handle": "OneMessageFoundation",
+      "channelId": "UCvJyEIx_it2jFYP5M1OzGng",
+      "shortsPlaylistId": "UUSHvJyEIx_it2jFYP5M1OzGng",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 1826
+    },
+    {
+      "handle": "Algoayme",
+      "channelId": "UCCZGMwUGN1SljcnHeiBlThA",
+      "shortsPlaylistId": "UUSHCZGMwUGN1SljcnHeiBlThA",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 22
+    },
+    {
+      "handle": "Drzakirchannel",
+      "channelId": "UC3YmP7nqf514I1zh1eVbzrA",
+      "shortsPlaylistId": "UUSH3YmP7nqf514I1zh1eVbzrA",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 2065
+    },
+    {
+      "handle": "Lisanun_Mobeen",
+      "channelId": "UCetbPXG0MgVukVfcPIitE8Q",
+      "shortsPlaylistId": "UUSHetbPXG0MgVukVfcPIitE8Q",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 48
+    },
+    {
+      "handle": "FreeQuranEducation",
+      "channelId": "UCNdUFOtzSx3FS71pHkQLxhQ",
+      "shortsPlaylistId": "UUSHNdUFOtzSx3FS71pHkQLxhQ",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 824
+    },
+    {
+      "handle": "alghanim1444",
+      "channelId": "UCcM3bCbAP7AF6K5Zzqsd-3g",
+      "shortsPlaylistId": "UUSHcM3bCbAP7AF6K5Zzqsd-3g",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 230
+    },
+    {
+      "handle": "TamayyuzCenter",
+      "channelId": "UCD1bbG7YdhjhwFHKWiBiD_g",
+      "shortsPlaylistId": "UUSHD1bbG7YdhjhwFHKWiBiD_g",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 201
+    },
+    {
+      "handle": "islamweb",
+      "channelId": "UCeH0M5ZjsNE1BDBs-AeH4sA",
+      "shortsPlaylistId": "UUSHeH0M5ZjsNE1BDBs-AeH4sA",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 51
+    },
+    {
+      "handle": "TarteelArabic",
+      "channelId": "UCHVX6sawuLNAuRbJdfruXVA",
+      "shortsPlaylistId": "UUSHHVX6sawuLNAuRbJdfruXVA",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 880
+    },
+    {
+      "handle": "alsayyed_ah",
+      "channelId": "UC7AbKZa30XPMInZIsViiBOQ",
+      "shortsPlaylistId": "UUSH7AbKZa30XPMInZIsViiBOQ",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 99
+    },
+    {
+      "handle": "Alrashed1231",
+      "channelId": "UCzlegKGuJ7NNt-amwTC6Jhw",
+      "shortsPlaylistId": "UUSHzlegKGuJ7NNt-amwTC6Jhw",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 1887
+    },
+    {
+      "handle": "kareemahelmy",
+      "channelId": "UCd6XxjACYBnyw6znN3vXj4Q",
+      "shortsPlaylistId": "UUSHd6XxjACYBnyw6znN3vXj4Q",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 6
+    },
+    {
+      "handle": "newmuslimss",
+      "channelId": "UCZVyxrYVbLIU0TZX__S81fg",
+      "shortsPlaylistId": "UUSHZVyxrYVbLIU0TZX__S81fg",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 551
+    },
+    {
+      "handle": "Moneim88",
+      "channelId": "UCXCW1dYyu-PAUDx8MMr19Yw",
+      "shortsPlaylistId": "UUSHXCW1dYyu-PAUDx8MMr19Yw",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 541
+    },
+    {
+      "handle": "abu_eleneen",
+      "channelId": "UCMCbeDAPljiRzXEb_Q3x0WA",
+      "shortsPlaylistId": "UUSHMCbeDAPljiRzXEb_Q3x0WA",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 214
+    },
+    {
+      "handle": "MaknonOrgSa",
+      "channelId": "UC5d9koHFoAas09oRar8Wlpg",
+      "shortsPlaylistId": "UUSH5d9koHFoAas09oRar8Wlpg",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 228
+    },
+    {
+      "handle": "dr.mohamedrabieenosier.8835",
+      "channelId": "UCWNQ8fBise1Fzi8jiVgOp8w",
+      "shortsPlaylistId": "UUSHWNQ8fBise1Fzi8jiVgOp8w",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 44
+    },
+    {
+      "handle": "Academyatmajaleselquran",
+      "channelId": "UCxLL2cMFZ1k73NFQdSAt7-g",
+      "shortsPlaylistId": "UUSHxLL2cMFZ1k73NFQdSAt7-g",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 3
+    },
+    {
+      "handle": "Abgadiyat",
+      "channelId": "UCSe9e0WmSR5kZolB8N-5hig",
+      "shortsPlaylistId": "UUSHSe9e0WmSR5kZolB8N-5hig",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 64
+    },
+    {
+      "handle": "sawtonfasee7",
+      "channelId": "UCsAFesZWPDdfPAzNeSOiE1w",
+      "shortsPlaylistId": "UUSHsAFesZWPDdfPAzNeSOiE1w",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 74
+    },
+    {
+      "handle": "MongizAlsaqqar",
+      "channelId": "UCF9Hx3hIbZoTT0Sf7Cw1XZQ",
+      "shortsPlaylistId": "UUSHF9Hx3hIbZoTT0Sf7Cw1XZQ",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 45
+    },
+    {
+      "handle": "DrrAltarefe",
+      "channelId": "UCe5zP81DqhheRRg3aRq4zXw",
+      "shortsPlaylistId": "UUSHe5zP81DqhheRRg3aRq4zXw",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 5
+    },
+    {
+      "handle": "way2allahcom",
+      "channelId": "UC2iUAy5i4kNR2Q9pckZ3pWQ",
+      "shortsPlaylistId": "UUSH2iUAy5i4kNR2Q9pckZ3pWQ",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 567
+    },
+    {
+      "handle": "KareemEsmail",
+      "channelId": "UCsQqxYEBQHILQS237kcoDKw",
+      "shortsPlaylistId": "UUSHsQqxYEBQHILQS237kcoDKw",
+      "verified": true,
+      "shortsPlaylistPageTitle": "Short videos - YouTube",
+      "shortsCount": 103
+    }
+  ]
+}
