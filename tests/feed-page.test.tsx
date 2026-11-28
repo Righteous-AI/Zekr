@@ -8,8 +8,16 @@
  * it is stated rather than hidden: the server renderer runs no effects, so these legs pin the
  * branch SHAPE of the guard. They say nothing about `loadFeed`, effect cancellation or cleanup,
  * which are out of this card's scope and belong to the bench.
+ *
+ * B33 adds a third KIND of leg to this file: a source-shape leg. It reads `src/pages/FeedPage.tsx`
+ * as text with `readFileSync` and asserts the page still reaches its posters only through the
+ * exported guard, which is the one thing the legs above could not see — they render `PosterSlot` in
+ * isolation, so deleting the call site and inlining a raw `img` used to keep the whole suite green.
+ * Still no DOM and no environment change: the shape of a source file is not a rendering question,
+ * and the DOM environment stays decision D-14 (carded as B31, not taken early here).
  */
 
+import { readFileSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
@@ -75,6 +83,39 @@ describe('poster guard (B28)', () => {
 
     const real = renderToStaticMarkup(<PosterSlot poster="" />)
     expect(real.match(/<img/g) ?? [], 'the real component clears the bar the stubs miss').toHaveLength(0)
+  })
+})
+
+describe('poster guard call site (B33)', () => {
+  /**
+   * The page read as TEXT in the node environment — no DOM, no render, no dependency. B28 made the
+   * guard assertable; this closes the hole that left behind. Both halves are needed and neither
+   * substitutes for the other: the call-site half cannot see the guard's own markup being moved
+   * away, and the one-`img` half cannot see a call site being swapped for a copy of the markup.
+   *
+   * THE LEG THIS CARD REJECTS, named so nobody re-adds it: `d-zekr` proposed
+   * `test -z "$(grep -n '<img' src/pages/FeedPage.tsx || true)"`. It reads rc 1 on the PRISTINE
+   * tree, because `PosterSlot` legitimately owns the page's single `img` element (measured by
+   * `cl-zekr`, re-fired by `h-zekr` at `9e72c57`, re-fired again by the pen in a scratch copy).
+   * Copying it would red a green tree and dangle "delete the guard" as the fix. The honest leg is
+   * exactly-one, never zero.
+   */
+  const pageSource = readFileSync(new URL('../src/pages/FeedPage.tsx', import.meta.url), 'utf8')
+
+  it('FeedPage reaches its posters only through the exported PosterSlot guard', () => {
+    // Half 1 — the call site is live. The needle is the card's own grep string:
+    // `grep -q '<PosterSlot poster={poster}' src/pages/FeedPage.tsx`.
+    expect(pageSource).toContain('<PosterSlot poster={poster}')
+
+    // Half 2 — the page holds exactly ONE `img` literal: the one inside PosterSlot's own definition.
+    // `grep -c` counts matching LINES, so the two counts below are asserted separately rather than
+    // silently merged. The occurrence count is deliberately the stricter half, and says so: a second
+    // `img` smuggled onto the same line as the first fails here even while the instrument's
+    // `grep -c` leg would still read 1.
+    const imgLines = pageSource.split('\n').filter((line) => line.includes('<img')).length
+    const imgOccurrences = pageSource.match(/<img/g) ?? []
+    expect(imgLines, 'exactly one line of the page carries an img literal').toBe(1)
+    expect(imgOccurrences, 'exactly one img literal in the page').toHaveLength(1)
   })
 })
 
