@@ -7,10 +7,11 @@
 //   data  src/data/**/*.json. A url-bearing key (key `url`, or a key ending `Url`) gets
 //         BOTH judges: (a) the WHOLE value must parse, report protocol https:, and its
 //         hostname must EQUAL an allow-listed host or end with "." + that host (dot
-//         boundary), so a scheme-less value, a //host value and an http: value all fail
-//         and www.youtube.com satisfies youtube.com while youtube.com.attacker.net and
-//         notyoutube.com do not; and (b) the https:// origin scan still runs over the
-//         same value, so an endpoint nested inside a valid URL cannot hide behind it.
+//         boundary) and may not START with a dot, so a scheme-less value, a //host value
+//         and an http: value all fail and www.youtube.com satisfies youtube.com while
+//         youtube.com.attacker.net, notyoutube.com and .youtube.com do not; and (b) the
+//         http:// and https:// origin scans run over the same value, so an endpoint
+//         nested inside a valid URL cannot hide behind it.
 //         Any other non-prose key keeps only the origin scan -- no title or id is asked
 //         to be an absolute URL.
 //   prose the keys note, attribution, notice, license, source, description and comment
@@ -33,7 +34,7 @@ const ALLOWED_HOSTS = ['youtube.com', 'youtube-nocookie.com', 'tiktok.com']
 const PROSE_KEYS = ['note', 'attribution', 'notice', 'license', 'source', 'description', 'comment']
 // A literal https:// origin, as the card writes it: stops at quotes, brackets, commas.
 const HTTPS_LITERAL = /https:\/\/[^\s"'`()<>[\]{},;]+/g
-const HTTPS_MARKER = 'https://'
+const MARKERS = ['https://', 'http://']
 const FORBIDDEN: ReadonlyArray<readonly [string, RegExp]> = [
   ['fetch(', /\bfetch\s*\(/], ['XMLHttpRequest', /XMLHttpRequest/], ['axios', /\baxios\b/],
   ['WebSocket', /WebSocket/], ['navigator.sendBeacon', /navigator\s*\.\s*sendBeacon/],
@@ -59,8 +60,10 @@ function hostOf(url: string): string {
   }
 }
 
-/** Dot-boundary host rule: the exact host, or a real subdomain. Never a bare suffix. */
+/** Dot-boundary host rule: the exact host, or a real subdomain. Never a bare suffix,
+ *  and never a host already dotted off the root: .youtube.com is not a subdomain. */
 function isAllowedHost(host: string): boolean {
+  if (host.startsWith('.')) return false
   return ALLOWED_HOSTS.some((allowed) => host === allowed || host.endsWith(`.${allowed}`))
 }
 
@@ -70,14 +73,21 @@ function isUrlKey(key: string): boolean {
 }
 
 /**
- * Every https:// origin in a string. Each `https://` marker starts a candidate, so an
+ * Every http:// and https:// origin in a string. Each marker starts a candidate, so an
  * endpoint nested in another URL's query is seen too: matching only the first literal
  * would let https://www.youtube.com/watch?u=https://evil.example/x vouch for evil.example.
+ * Both markers count because a nested u=http://evil.example under an allowed https host is
+ * the live smuggling form while D-4 is open.
+ * Backlog (Phase C extractor, deliberately NOT fixed in this card): a protocol-relative
+ * u=//evil.example/x is still invisible here, and so is a nested origin inside a
+ * src/lib/embeds/ file on the code leg, where allow-listed hosts are permitted.
  */
-function httpsOrigins(text: string): string[] {
+function originsIn(text: string): string[] {
   const out: string[] = []
-  for (let i = text.indexOf(HTTPS_MARKER); i !== -1; i = text.indexOf(HTTPS_MARKER, i + HTTPS_MARKER.length)) {
-    out.push(text.slice(i).match(/^https:\/\/[^\s"'`()<>[\]{},;]*/)?.[0] ?? HTTPS_MARKER)
+  for (const marker of MARKERS) {
+    for (let i = text.indexOf(marker); i !== -1; i = text.indexOf(marker, i + marker.length)) {
+      out.push(text.slice(i).match(/^https?:\/\/[^\s"'`()<>[\]{},;]*/)?.[0] ?? marker)
+    }
   }
   return out
 }
@@ -128,7 +138,7 @@ function scanJsonValue(value: unknown, key: string, path: string, file: string):
     const at = `${file}: ${path} (key "${key}")`
     // Judge (b) covers every non-prose string, url keys included. The host is printed so
     // an (unparseable) host is visible in the message, not just felt in the verdict.
-    const origins = httpsOrigins(value)
+    const origins = originsIn(value)
       .map((origin) => ({ origin, host: hostOf(origin) }))
       .filter(({ host }) => !isAllowedHost(host))
       .map(({ origin, host }) => `${at} origin ${origin} is on host ${host}, off the allow-list`)
@@ -187,13 +197,13 @@ describe('network fence', () => {
   it('teeth (data): a url key is judged whole AND scanned for nested origins', () => {
     const at = (key: string, value: string) => scanJsonValue({ [key]: value }, '', '', 'planted.json')
     // Judge (a): the whole value must be an absolute https: URL.
-    expect(at('url', 'http://evil.example/x.mp4').length).toBe(1)
+    expect(at('url', 'http://evil.example/x.mp4').length).toBe(2) // (a) protocol + (b) origin
     expect(at('url', 'evil.example/x.mp4').length).toBe(1)
     expect(at('url', '//evil.example/x.mp4').length).toBe(1)
     expect(at('url', 'file:///etc/passwd').length).toBe(1)
     expect(at('url', 'data:text/plain,hi').length).toBe(1)
     expect(at('clipUrl', '').length).toBe(1)
-    expect(at('embedUrl', 'http://www.youtube-nocookie.com/x').length).toBe(1)
+    expect(at('embedUrl', 'http://www.youtube-nocookie.com/x').length).toBe(1) // (a) only: the host is allow-listed
     // Judge (a) host rule: exact host and real subdomains pass, suffix spoofs do not.
     expect(at('url', 'https://youtube.com/x')).toEqual([])
     expect(at('url', 'https://www.youtube.com/x')).toEqual([])
@@ -204,9 +214,24 @@ describe('network fence', () => {
     expect(at('url', 'https://youtube.com.attacker.net/x').some((v) => v.includes('sits on host youtube.com.attacker.net'))).toBe(true)
     expect(at('url', 'https://youtube.com.attacker.net/x').some((v) => v.includes('origin https://youtube.com.attacker.net/x is on host youtube.com.attacker.net'))).toBe(true)
     expect(at('url', 'https://notyoutube.com/x').length).toBe(2)
-    expect(at('thumbUrl', 'https://i.ytimg.com/x').length).toBe(2)
+    expect(at('url', 'https://i.ytimg.com/x').length).toBe(2)
+    expect(at('thumbUrl', 'https://i.ytimg.com/x').length).toBe(2) // a *Url key, same bar
+    // GUARD 1: a host already dotted off the root is not a subdomain of the allow-list.
+    expect(isAllowedHost('.youtube.com')).toBe(false)
+    expect(isAllowedHost('..youtube.com')).toBe(false)
+    expect(isAllowedHost('youtube.com')).toBe(true)
+    expect(at('url', 'https://.youtube.com/x').length).toBe(2)
+    expect(at('url', 'https://..youtube.com/x').length).toBe(2)
     // Judge (b) on the same value: a valid host must not vouch for an embedded one.
     expect(at('url', 'https://www.youtube.com/watch?v=1&u=https://evil.example/x').length).toBe(1)
+    // GUARD 2: the nested http: form bites too, even under an allowed https: host.
+    expect(at('url', 'https://www.youtube.com/watch?v=1&u=http://evil.example/x').length).toBe(1)
+    // Named probe, recorded as a KNOWN GAP and pinned here so it cannot be forgotten:
+    // a protocol-relative u=//evil.example/x is seen by neither marker, so it stays green.
+    // Backlog with the Phase C extractor -- when that extractor lands, this line must flip
+    // to expect a violation. The code leg likewise still misses a nested origin inside
+    // src/lib/embeds/ (guard 3, untouched in this card by instruction).
+    expect(scanJsonValue({ url: 'https://www.youtube.com/watch?v=1&u=//evil.example/x' }, '', '', 'p.json')).toEqual([])
     expect(at('url', 'https://www.youtube.com/watch?v=1&u=https://youtube.com.attacker.net/x').length).toBe(1)
     expect(at('url', 'https://www.youtube.com/watch?v=1&u=https://www.youtube-nocookie.com/x')).toEqual([])
     // A value that cannot be parsed at fails BOTH judges, and hostOf's (unparseable)
