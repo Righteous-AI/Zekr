@@ -1,0 +1,356 @@
+{
+  "schema": "zekr-channels-v1",
+  "fetchedAt": "2026-11-28T07:54Z",
+  "fetchedAtNote": "mtime of ~/apps/zekr/data/channels.json on the owner VPS, measured by h-zekr",
+  "source": "one-time youtube/v3/channels?part=snippet&id=... call executed on the owner's VPS by the owner; the landing page embeds these titles and the live /reels.json still overrides them per channelId",
+  "channels": [
+    {
+      "handle": "tafsircenter",
+      "channelId": "UCzPBBUB3SQlDx7EO00YawkQ",
+      "title": "مركز تفسير للدراسات القرآنية",
+      "customUrl": "@tafsircenter"
+    },
+    {
+      "handle": "itsthequranofficial",
+      "channelId": "UCCy0qwIz722Gi2MtjYlrQeg",
+      "title": "إنه القرآن",
+      "customUrl": "@itsthequranofficial"
+    },
+    {
+      "handle": "sherifali",
+      "channelId": "UC562PEzdpMULIOtinS79mzw",
+      "title": "شريف علي",
+      "customUrl": "@sherifali"
+    },
+    {
+      "handle": "Fahem.Podcast",
+      "channelId": "UCuIayeub56xP83u7u-_d-SQ",
+      "title": "فاهم بودكاست",
+      "customUrl": "@fahem.podcast"
+    },
+    {
+      "handle": "TheMuslimLantern",
+      "channelId": "UCeCAQhKbU2ETNWxWxB94HgA",
+      "title": "The Muslim Lantern",
+      "customUrl": "@themuslimlantern"
+    },
+    {
+      "handle": "Albyyinah",
+      "channelId": "UCh4tVr9X09Cq2o1u3JimzJQ",
+      "title": "قناة البينة لمقارنة الأديان والرد على الشبهات",
+      "customUrl": "@albyyinah"
+    },
+    {
+      "handle": "AntiShubohat.2",
+      "channelId": "UCCJajbXPVwdRHOo2JSB36Ww",
+      "title": "قناة مكافح الشبهات (2)",
+      "customUrl": "@antishubohat.2"
+    },
+    {
+      "handle": "-hossammustafa5482",
+      "channelId": "UCKvK8ziwYwvZxgck4-Z6OFg",
+      "title": "حسام مصطفى - Hossam Mustafa",
+      "customUrl": "@-hossammustafa5482"
+    },
+    {
+      "handle": "7usaini7",
+      "channelId": "UC-PTiHEZnsponbqlmRIxfpw",
+      "title": "قناة حسن الحسيني",
+      "customUrl": "@7usaini7"
+    },
+    {
+      "handle": "قناةأمجدسميرالعلمية",
+      "channelId": "UCoFflcHXUS78RlNMQJDbNGw",
+      "title": "أمجد سمير | القناة العلمية",
+      "customUrl": "@قناةامجدسميرالعلمية"
+    },
+    {
+      "handle": "IrchadCenter",
+      "channelId": "UCWvP9V37qxB7ah9NwU6qnUQ",
+      "title": "مركز إرشاد للدراسات والتكوين",
+      "customUrl": "@irchadcenter"
+    },
+    {
+      "handle": "amgad_samir",
+      "channelId": "UC_FFy2YxiElNMba-t-6VwTA",
+      "title": "أمجد سمير",
+      "customUrl": "@amgad_samir"
+    },
+    {
+      "handle": "eyadqunaibi",
+      "channelId": "UCahYlNszeMy_PHffYvgAOHg",
+      "title": "الدكتور إياد قنيبي - القناة الرسمية",
+      "customUrl": "@eyadqunaibi"
+    },
+    {
+      "handle": "YasserMamdouh",
+      "channelId": "UC4a5m_aUZQ-PARanwoOKHAw",
+      "title": "Yasser Mamdouh",
+      "customUrl": "@yassermamdouh"
+    },
+    {
+      "handle": "محمدسعد-ك4ح5ض",
+      "channelId": "UCyHf4Gxl_51Pk_Ene7DDUng",
+      "title": "محمد سعد",
+      "customUrl": "@محمدسعد-ك4ح5ض"
+    },
+    {
+      "handle": "samirmoustafa",
+      "channelId": "UCch6Y4YgssEzMa4Q5zw4xjw",
+      "title": "قناة الشيخ سمير مصطفى الرسمية",
+      "customUrl": "@samirmoustafa"
+    },
+    {
+      "handle": "Dr.Ibrahem_Emam",
+      "channelId": "UC6lo-OOraLw7uX94V2XKNnA",
+      "title": "Ibrahim Emam - الساخر الهادف",
+      "customUrl": "@dr.ibrahem_emam"
+    },
+    {
+      "handle": "ummahtoon",
+      "channelId": "UChL1Rckcbcctqe3x4ONiZ6g",
+      "title": "أمّة توون - Ummah Toon",
+      "customUrl": "@ummahtoon"
+    },
+    {
+      "handle": "tarteelai",
+      "channelId": "UCnFVLgJVA-dxmPkuKuJsiCA",
+      "title": "Tarteel AI",
+      "customUrl": "@tarteelai"
+    },
+    {
+      "handle": "MasjidRibat",
+      "channelId": "UCnzKGLxxwGvSSn5J85U_aOg",
+      "title": "MasjidRibat",
+      "customUrl": "@masjidribat"
+    },
+    {
+      "handle": "د.لبيبنجيبعبدالله",
+      "channelId": "UCEsFDortwC9NiZhmpW8duBw",
+      "title": "د. لبيب نجيب عبدالله",
+      "customUrl": "@د.لبيبنجيبعبدالله"
+    },
+    {
+      "handle": "DrHazemShouman",
+      "channelId": "UCPuLTQ4ftEgpxfdSlN3Guhg",
+      "title": "د . حازم شومان - Dr . Hazem Shouman",
+      "customUrl": "@drhazemshouman"
+    },
+    {
+      "handle": "elkamali",
+      "channelId": "UCASAOTD6fMPEg8jmO4nPblQ",
+      "title": "قناة الشَّيخ سَعيد الكَمَلي",
+      "customUrl": "@elkamali"
+    },
+    {
+      "handle": "eld3wah",
+      "channelId": "UCAtyqlk0W-dkea057reA9cw",
+      "title": "الدعوة الإسلامية eld3wah",
+      "customUrl": "@eld3wah"
+    },
+    {
+      "handle": "alsayegTV",
+      "channelId": "UCgi0FKLn_P3dAyX-B7Ce6SA",
+      "title": "توفيق الصايغ",
+      "customUrl": "@alsayegtv"
+    },
+    {
+      "handle": "ArchiveOfDuaat",
+      "channelId": "UC5fDvuLnLPQcKiyHK6xKvZw",
+      "title": "أرشيف الدعاة",
+      "customUrl": "@archiveofduaat"
+    },
+    {
+      "handle": "nawafedar",
+      "channelId": "UCBcLf1KYcb5h2j2GszqtihA",
+      "title": "Nawafed - نوافذ ",
+      "customUrl": "@nawafedar"
+    },
+    {
+      "handle": "maqrakkhalid",
+      "channelId": "UC2YbBjsy-7vD-_Smjgb5ViA",
+      "title": "مقرأة الملك خالد بالرياض",
+      "customUrl": "@maqrakkhalid"
+    },
+    {
+      "handle": "LamasatTarbawiya",
+      "channelId": "UCBrCa4cLvcXcigQ7rtqxnsg",
+      "title": "لمسات تربوية - Hazem Sami",
+      "customUrl": "@lamasattarbawiya"
+    },
+    {
+      "handle": "mohelghaleez",
+      "channelId": "UC87hmYpPnVdgmv4bvs0V-eg",
+      "title": "Mohammad Elghaleez",
+      "customUrl": "@mohelghaleez"
+    },
+    {
+      "handle": "SaudiQuranTv",
+      "channelId": "UCos52azQNBgW63_9uDJoPDA",
+      "title": "قناة القران الكريم",
+      "customUrl": "@saudiqurantv"
+    },
+    {
+      "handle": "almunajjid",
+      "channelId": "UCEtzpou7x4iq1r8PxSAcZxQ",
+      "title": "محمد صالح المنجد",
+      "customUrl": "@almunajjid"
+    },
+    {
+      "handle": "alfaezon",
+      "channelId": "UClow5cqIVnkPyv595wyL18g",
+      "title": "الفائزون",
+      "customUrl": "@alfaezon"
+    },
+    {
+      "handle": "TarikhStan",
+      "channelId": "UC-4-KHSUKDlreMZ3oki2BLA",
+      "title": "‫تاريخستان (أرض التاريخ)‬‎",
+      "customUrl": "@tarikhstan"
+    },
+    {
+      "handle": "OneMessageFoundation",
+      "channelId": "UCvJyEIx_it2jFYP5M1OzGng",
+      "title": "One Message Foundation",
+      "customUrl": "@onemessagefoundation"
+    },
+    {
+      "handle": "Algoayme",
+      "channelId": "UCCZGMwUGN1SljcnHeiBlThA",
+      "title": "الشيخ : أحمد بن ناصر القعيمي",
+      "customUrl": "@algoayme"
+    },
+    {
+      "handle": "Drzakirchannel",
+      "channelId": "UC3YmP7nqf514I1zh1eVbzrA",
+      "title": "Dr Zakir Naik",
+      "customUrl": "@drzakirchannel"
+    },
+    {
+      "handle": "Lisanun_Mobeen",
+      "channelId": "UCetbPXG0MgVukVfcPIitE8Q",
+      "title": "لسانٌ مُبين",
+      "customUrl": "@lisanun_mobeen"
+    },
+    {
+      "handle": "FreeQuranEducation",
+      "channelId": "UCNdUFOtzSx3FS71pHkQLxhQ",
+      "title": "FreeQuranEducation",
+      "customUrl": "@freequraneducation"
+    },
+    {
+      "handle": "alghanim1444",
+      "channelId": "UCcM3bCbAP7AF6K5Zzqsd-3g",
+      "title": "أحمد بن غانم الأسدي",
+      "customUrl": "@alghanim1444"
+    },
+    {
+      "handle": "TamayyuzCenter",
+      "channelId": "UCD1bbG7YdhjhwFHKWiBiD_g",
+      "title": "Tamayyuz - تميز",
+      "customUrl": "@tamayyuzcenter"
+    },
+    {
+      "handle": "islamweb",
+      "channelId": "UCeH0M5ZjsNE1BDBs-AeH4sA",
+      "title": "Islamweb - إسلام ويب",
+      "customUrl": "@islamweb"
+    },
+    {
+      "handle": "TarteelArabic",
+      "channelId": "UCHVX6sawuLNAuRbJdfruXVA",
+      "title": "ترتيل",
+      "customUrl": "@tarteelarabic"
+    },
+    {
+      "handle": "alsayyed_ah",
+      "channelId": "UC7AbKZa30XPMInZIsViiBOQ",
+      "title": "أحمد السيد",
+      "customUrl": "@alsayyed_ah"
+    },
+    {
+      "handle": "Alrashed1231",
+      "channelId": "UCzlegKGuJ7NNt-amwTC6Jhw",
+      "title": "قناة الشيخ خالد الراشد",
+      "customUrl": "@alrashed1231"
+    },
+    {
+      "handle": "kareemahelmy",
+      "channelId": "UCd6XxjACYBnyw6znN3vXj4Q",
+      "title": "كريم حلمي",
+      "customUrl": "@kareemahelmy"
+    },
+    {
+      "handle": "newmuslimss",
+      "channelId": "UCZVyxrYVbLIU0TZX__S81fg",
+      "title": "المسلمون الجدد New Muslims",
+      "customUrl": "@newmuslimss"
+    },
+    {
+      "handle": "Moneim88",
+      "channelId": "UCXCW1dYyu-PAUDx8MMr19Yw",
+      "title": "مُنعم - Moneim",
+      "customUrl": "@moneim88"
+    },
+    {
+      "handle": "abu_eleneen",
+      "channelId": "UCMCbeDAPljiRzXEb_Q3x0WA",
+      "title": "عبدالرحمن ابوالعنين",
+      "customUrl": "@abu_eleneen"
+    },
+    {
+      "handle": "MaknonOrgSa",
+      "channelId": "UC5d9koHFoAas09oRar8Wlpg",
+      "title": "جمعية مكنون",
+      "customUrl": "@maknonorgsa"
+    },
+    {
+      "handle": "dr.mohamedrabieenosier.8835",
+      "channelId": "UCWNQ8fBise1Fzi8jiVgOp8w",
+      "title": "د محمد نصير - Dr Mohamed Nossair",
+      "customUrl": "@dr.mohamedrabieenosier.8835"
+    },
+    {
+      "handle": "Academyatmajaleselquran",
+      "channelId": "UCxLL2cMFZ1k73NFQdSAt7-g",
+      "title": "أكاديمية مجالس القرآن",
+      "customUrl": "@academyatmajaleselquran"
+    },
+    {
+      "handle": "Abgadiyat",
+      "channelId": "UCSe9e0WmSR5kZolB8N-5hig",
+      "title": "أبجديات أونلاين",
+      "customUrl": "@abgadiyat"
+    },
+    {
+      "handle": "sawtonfasee7",
+      "channelId": "UCsAFesZWPDdfPAzNeSOiE1w",
+      "title": "صَوتٌ فَصيح",
+      "customUrl": "@sawtonfasee7"
+    },
+    {
+      "handle": "MongizAlsaqqar",
+      "channelId": "UCF9Hx3hIbZoTT0Sf7Cw1XZQ",
+      "title": "الدكتور منقذ السقار",
+      "customUrl": "@mongizalsaqqar"
+    },
+    {
+      "handle": "DrrAltarefe",
+      "channelId": "UCe5zP81DqhheRRg3aRq4zXw",
+      "title": "قناة درر الطريفي الرسمية",
+      "customUrl": "@drraltarefe"
+    },
+    {
+      "handle": "way2allahcom",
+      "channelId": "UC2iUAy5i4kNR2Q9pckZ3pWQ",
+      "title": "شبكة الطريق الى الله - way2allahcom",
+      "customUrl": "@way2allahcom"
+    },
+    {
+      "handle": "KareemEsmail",
+      "channelId": "UCsQqxYEBQHILQS237kcoDKw",
+      "title": "Kareem Esmail",
+      "customUrl": "@kareemesmail"
+    }
+  ]
+}
