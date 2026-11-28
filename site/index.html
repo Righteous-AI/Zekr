@@ -165,6 +165,11 @@
   .chan .t { color: var(--body); font-size: 12.5px; font-weight: 600; line-height: 1.4; text-align: right; overflow-wrap: anywhere; }
   .chan .t[hidden] { display: none; }
   .chan .h { display: none; } /* names-only cards (operator ruling 2026-11-28): the handle stays in data-h, where search reads it */
+  .chan { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "av name" "av count"; align-items: center; column-gap: 10px; }
+  .chan .av { grid-area: av; align-self: center; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: var(--card-2); }
+  .chan .t { grid-area: name; }
+  .chan .c { grid-area: count; }
+  .chan .h { grid-area: name; } /* hidden by the rule above; the area keeps this card intact if that rule is ever removed */
   .chan .c { color: var(--muted); font-size: 12.5px; }
   .chan .c .n { color: var(--body); }
   .empty { display: none; color: var(--muted); font-size: 14px; margin-top: 24px; }
@@ -206,6 +211,7 @@
     .chan-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
     .chan { padding: 12px 13px; }
     .chan .h { font-size: 12px; }
+    .chan .av { width: 32px; height: 32px; }
     .chan .t { font-size: 11px; }
     .chan .h.long { font-size: 9px; letter-spacing: -0.2px; }
     .search { max-width: none; }
@@ -316,291 +322,349 @@
     </div>
     <div class="chan-grid" id="chanGrid">
     <a class="chan" href="https://www.youtube.com/@tafsircenter" target="_blank" rel="noopener noreferrer" data-h="tafsircenter" data-cid="UCzPBBUB3SQlDx7EO00YawkQ" data-t="مركز تفسير للدراسات القرآنية">
+      <img class="av" src="./avatars/UCzPBBUB3SQlDx7EO00YawkQ.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">مركز تفسير للدراسات القرآنية</span>
       <span class="h" dir="auto">@tafsircenter</span>
       <span class="c"><span class="n">٤٬٦٧٤</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@itsthequranofficial" target="_blank" rel="noopener noreferrer" data-h="itsthequranofficial" data-cid="UCCy0qwIz722Gi2MtjYlrQeg" data-t="إنه القرآن">
+      <img class="av" src="./avatars/UCCy0qwIz722Gi2MtjYlrQeg.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">إنه القرآن</span>
       <span class="h" dir="auto">@itsthequranofficial</span>
       <span class="c"><span class="n">١٠</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@sherifali" target="_blank" rel="noopener noreferrer" data-h="sherifali" data-cid="UC562PEzdpMULIOtinS79mzw" data-t="شريف علي">
+      <img class="av" src="./avatars/UC562PEzdpMULIOtinS79mzw.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">شريف علي</span>
       <span class="h" dir="auto">@sherifali</span>
       <span class="c"><span class="n">٢١٠</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@Fahem.Podcast" target="_blank" rel="noopener noreferrer" data-h="fahem.podcast" data-cid="UCuIayeub56xP83u7u-_d-SQ" data-t="فاهم بودكاست">
+      <img class="av" src="./avatars/UCuIayeub56xP83u7u-_d-SQ.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">فاهم بودكاست</span>
       <span class="h" dir="auto">@Fahem.Podcast</span>
       <span class="c"><span class="n">٣٢٢</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@TheMuslimLantern" target="_blank" rel="noopener noreferrer" data-h="themuslimlantern" data-cid="UCeCAQhKbU2ETNWxWxB94HgA" data-t="the muslim lantern">
+      <img class="av" src="./avatars/UCeCAQhKbU2ETNWxWxB94HgA.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">The Muslim Lantern</span>
       <span class="h" dir="auto">@TheMuslimLantern</span>
       <span class="c"><span class="n">٣١٩</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@Albyyinah" target="_blank" rel="noopener noreferrer" data-h="albyyinah" data-cid="UCh4tVr9X09Cq2o1u3JimzJQ" data-t="قناة البينة لمقارنة الأديان والرد على الشبهات">
+      <img class="av" src="./avatars/UCh4tVr9X09Cq2o1u3JimzJQ.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">قناة البينة لمقارنة الأديان والرد على الشبهات</span>
       <span class="h" dir="auto">@Albyyinah</span>
       <span class="c"><span class="n">٦٥</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@AntiShubohat.2" target="_blank" rel="noopener noreferrer" data-h="antishubohat.2" data-cid="UCCJajbXPVwdRHOo2JSB36Ww" data-t="قناة مكافح الشبهات (2)">
+      <img class="av" src="./avatars/UCCJajbXPVwdRHOo2JSB36Ww.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">قناة مكافح الشبهات (2)</span>
       <span class="h" dir="auto">@AntiShubohat.2</span>
       <span class="c"><span class="n">٢٥٧</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@-hossammustafa5482" target="_blank" rel="noopener noreferrer" data-h="-hossammustafa5482" data-cid="UCKvK8ziwYwvZxgck4-Z6OFg" data-t="حسام مصطفى - hossam mustafa">
+      <img class="av" src="./avatars/UCKvK8ziwYwvZxgck4-Z6OFg.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">حسام مصطفى - Hossam Mustafa</span>
       <span class="h" dir="auto">@-hossammustafa5482</span>
       <span class="c"><span class="n">٣٦٢</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@7usaini7" target="_blank" rel="noopener noreferrer" data-h="7usaini7" data-cid="UC-PTiHEZnsponbqlmRIxfpw" data-t="قناة حسن الحسيني">
+      <img class="av" src="./avatars/UC-PTiHEZnsponbqlmRIxfpw.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">قناة حسن الحسيني</span>
       <span class="h" dir="auto">@7usaini7</span>
       <span class="c"><span class="n">١٣٨</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@%D9%82%D9%86%D8%A7%D8%A9%D8%A3%D9%85%D8%AC%D8%AF%D8%B3%D9%85%D9%8A%D8%B1%D8%A7%D9%84%D8%B9%D9%84%D9%85%D9%8A%D8%A9" target="_blank" rel="noopener noreferrer" data-h="قناةأمجدسميرالعلمية" data-cid="UCoFflcHXUS78RlNMQJDbNGw" data-t="أمجد سمير | القناة العلمية">
+      <img class="av" src="./avatars/UCoFflcHXUS78RlNMQJDbNGw.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">أمجد سمير | القناة العلمية</span>
       <span class="h" dir="auto">@قناةأمجدسميرالعلمية</span>
       <span class="c"><span class="n">٤٦</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@IrchadCenter" target="_blank" rel="noopener noreferrer" data-h="irchadcenter" data-cid="UCWvP9V37qxB7ah9NwU6qnUQ" data-t="مركز إرشاد للدراسات والتكوين">
+      <img class="av" src="./avatars/UCWvP9V37qxB7ah9NwU6qnUQ.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">مركز إرشاد للدراسات والتكوين</span>
       <span class="h" dir="auto">@IrchadCenter</span>
       <span class="c"><span class="n">٤٠٤</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@amgad_samir" target="_blank" rel="noopener noreferrer" data-h="amgad_samir" data-cid="UC_FFy2YxiElNMba-t-6VwTA" data-t="أمجد سمير">
+      <img class="av" src="./avatars/UC_FFy2YxiElNMba-t-6VwTA.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">أمجد سمير</span>
       <span class="h" dir="auto">@amgad_samir</span>
       <span class="c"><span class="n">٤٣٦</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@eyadqunaibi" target="_blank" rel="noopener noreferrer" data-h="eyadqunaibi" data-cid="UCahYlNszeMy_PHffYvgAOHg" data-t="الدكتور إياد قنيبي - القناة الرسمية">
+      <img class="av" src="./avatars/UCahYlNszeMy_PHffYvgAOHg.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">الدكتور إياد قنيبي - القناة الرسمية</span>
       <span class="h" dir="auto">@eyadqunaibi</span>
       <span class="c"><span class="n">١٦٠</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@YasserMamdouh" target="_blank" rel="noopener noreferrer" data-h="yassermamdouh" data-cid="UC4a5m_aUZQ-PARanwoOKHAw" data-t="yasser mamdouh">
+      <img class="av" src="./avatars/UC4a5m_aUZQ-PARanwoOKHAw.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">Yasser Mamdouh</span>
       <span class="h" dir="auto">@YasserMamdouh</span>
       <span class="c"><span class="n">١٩١</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@%D9%85%D8%AD%D9%85%D8%AF%D8%B3%D8%B9%D8%AF-%D9%834%D8%AD5%D8%B6" target="_blank" rel="noopener noreferrer" data-h="محمدسعد-ك4ح5ض" data-cid="UCyHf4Gxl_51Pk_Ene7DDUng" data-t="محمد سعد">
+      <img class="av" src="./avatars/UCyHf4Gxl_51Pk_Ene7DDUng.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">محمد سعد</span>
       <span class="h" dir="auto">@محمدسعد-ك4ح5ض</span>
       <span class="c"><span class="n">٣</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@samirmoustafa" target="_blank" rel="noopener noreferrer" data-h="samirmoustafa" data-cid="UCch6Y4YgssEzMa4Q5zw4xjw" data-t="قناة الشيخ سمير مصطفى الرسمية">
+      <img class="av" src="./avatars/UCch6Y4YgssEzMa4Q5zw4xjw.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">قناة الشيخ سمير مصطفى الرسمية</span>
       <span class="h" dir="auto">@samirmoustafa</span>
       <span class="c"><span class="n">٦٦٥</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@Dr.Ibrahem_Emam" target="_blank" rel="noopener noreferrer" data-h="dr.ibrahem_emam" data-cid="UC6lo-OOraLw7uX94V2XKNnA" data-t="ibrahim emam - الساخر الهادف">
+      <img class="av" src="./avatars/UC6lo-OOraLw7uX94V2XKNnA.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">Ibrahim Emam - الساخر الهادف</span>
       <span class="h" dir="auto">@Dr.Ibrahem_Emam</span>
       <span class="c"><span class="n">١١١</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@ummahtoon" target="_blank" rel="noopener noreferrer" data-h="ummahtoon" data-cid="UChL1Rckcbcctqe3x4ONiZ6g" data-t="أمّة توون - ummah toon">
+      <img class="av" src="./avatars/UChL1Rckcbcctqe3x4ONiZ6g.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">أمّة توون - Ummah Toon</span>
       <span class="h" dir="auto">@ummahtoon</span>
       <span class="c"><span class="n">٩٧</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@tarteelai" target="_blank" rel="noopener noreferrer" data-h="tarteelai" data-cid="UCnFVLgJVA-dxmPkuKuJsiCA" data-t="tarteel ai">
+      <img class="av" src="./avatars/UCnFVLgJVA-dxmPkuKuJsiCA.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">Tarteel AI</span>
       <span class="h" dir="auto">@tarteelai</span>
       <span class="c"><span class="n">٨٣٤</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@MasjidRibat" target="_blank" rel="noopener noreferrer" data-h="masjidribat" data-cid="UCnzKGLxxwGvSSn5J85U_aOg" data-t="masjidribat">
+      <img class="av" src="./avatars/UCnzKGLxxwGvSSn5J85U_aOg.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">MasjidRibat</span>
       <span class="h" dir="auto">@MasjidRibat</span>
       <span class="c"><span class="n">٢٢٨</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@%D8%AF.%D9%84%D8%A8%D9%8A%D8%A8%D9%86%D8%AC%D9%8A%D8%A8%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87" target="_blank" rel="noopener noreferrer" data-h="د.لبيبنجيبعبدالله" data-cid="UCEsFDortwC9NiZhmpW8duBw" data-t="د. لبيب نجيب عبدالله">
+      <img class="av" src="./avatars/UCEsFDortwC9NiZhmpW8duBw.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">د. لبيب نجيب عبدالله</span>
       <span class="h" dir="auto">@د.لبيبنجيبعبدالله</span>
       <span class="c"><span class="n">١٠</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@DrHazemShouman" target="_blank" rel="noopener noreferrer" data-h="drhazemshouman" data-cid="UCPuLTQ4ftEgpxfdSlN3Guhg" data-t="د . حازم شومان - dr . hazem shouman">
+      <img class="av" src="./avatars/UCPuLTQ4ftEgpxfdSlN3Guhg.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">د . حازم شومان - Dr . Hazem Shouman</span>
       <span class="h" dir="auto">@DrHazemShouman</span>
       <span class="c"><span class="n">٧٩٩</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@elkamali" target="_blank" rel="noopener noreferrer" data-h="elkamali" data-cid="UCASAOTD6fMPEg8jmO4nPblQ" data-t="قناة الشَّيخ سَعيد الكَمَلي">
+      <img class="av" src="./avatars/UCASAOTD6fMPEg8jmO4nPblQ.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">قناة الشَّيخ سَعيد الكَمَلي</span>
       <span class="h" dir="auto">@elkamali</span>
       <span class="c"><span class="n">٥٦</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@eld3wah" target="_blank" rel="noopener noreferrer" data-h="eld3wah" data-cid="UCAtyqlk0W-dkea057reA9cw" data-t="الدعوة الإسلامية eld3wah">
+      <img class="av" src="./avatars/UCAtyqlk0W-dkea057reA9cw.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">الدعوة الإسلامية eld3wah</span>
       <span class="h" dir="auto">@eld3wah</span>
       <span class="c"><span class="n">٣٦٧</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@alsayegTV" target="_blank" rel="noopener noreferrer" data-h="alsayegtv" data-cid="UCgi0FKLn_P3dAyX-B7Ce6SA" data-t="توفيق الصايغ">
+      <img class="av" src="./avatars/UCgi0FKLn_P3dAyX-B7Ce6SA.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">توفيق الصايغ</span>
       <span class="h" dir="auto">@alsayegTV</span>
       <span class="c"><span class="n">٤٤٦</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@ArchiveOfDuaat" target="_blank" rel="noopener noreferrer" data-h="archiveofduaat" data-cid="UC5fDvuLnLPQcKiyHK6xKvZw" data-t="أرشيف الدعاة">
+      <img class="av" src="./avatars/UC5fDvuLnLPQcKiyHK6xKvZw.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">أرشيف الدعاة</span>
       <span class="h" dir="auto">@ArchiveOfDuaat</span>
       <span class="c"><span class="n">٩٢</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@nawafedar" target="_blank" rel="noopener noreferrer" data-h="nawafedar" data-cid="UCBcLf1KYcb5h2j2GszqtihA" data-t="nawafed - نوافذ">
+      <img class="av" src="./avatars/UCBcLf1KYcb5h2j2GszqtihA.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">Nawafed - نوافذ</span>
       <span class="h" dir="auto">@nawafedar</span>
       <span class="c"><span class="n">٩٩٣</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@maqrakkhalid" target="_blank" rel="noopener noreferrer" data-h="maqrakkhalid" data-cid="UC2YbBjsy-7vD-_Smjgb5ViA" data-t="مقرأة الملك خالد بالرياض">
+      <img class="av" src="./avatars/UC2YbBjsy-7vD-_Smjgb5ViA.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">مقرأة الملك خالد بالرياض</span>
       <span class="h" dir="auto">@maqrakkhalid</span>
       <span class="c"><span class="n">١٩</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@LamasatTarbawiya" target="_blank" rel="noopener noreferrer" data-h="lamasattarbawiya" data-cid="UCBrCa4cLvcXcigQ7rtqxnsg" data-t="لمسات تربوية - hazem sami">
+      <img class="av" src="./avatars/UCBrCa4cLvcXcigQ7rtqxnsg.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">لمسات تربوية - Hazem Sami</span>
       <span class="h" dir="auto">@LamasatTarbawiya</span>
       <span class="c"><span class="n">٢٦٧</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@mohelghaleez" target="_blank" rel="noopener noreferrer" data-h="mohelghaleez" data-cid="UC87hmYpPnVdgmv4bvs0V-eg" data-t="mohammad elghaleez">
+      <img class="av" src="./avatars/UC87hmYpPnVdgmv4bvs0V-eg.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">Mohammad Elghaleez</span>
       <span class="h" dir="auto">@mohelghaleez</span>
       <span class="c"><span class="n">٧٥٧</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@SaudiQuranTv" target="_blank" rel="noopener noreferrer" data-h="saudiqurantv" data-cid="UCos52azQNBgW63_9uDJoPDA" data-t="قناة القران الكريم">
+      <img class="av" src="./avatars/UCos52azQNBgW63_9uDJoPDA.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">قناة القران الكريم</span>
       <span class="h" dir="auto">@SaudiQuranTv</span>
       <span class="c"><span class="n">١٥</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@almunajjid" target="_blank" rel="noopener noreferrer" data-h="almunajjid" data-cid="UCEtzpou7x4iq1r8PxSAcZxQ" data-t="محمد صالح المنجد">
+      <img class="av" src="./avatars/UCEtzpou7x4iq1r8PxSAcZxQ.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">محمد صالح المنجد</span>
       <span class="h" dir="auto">@almunajjid</span>
       <span class="c"><span class="n">٦٣٥</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@alfaezon" target="_blank" rel="noopener noreferrer" data-h="alfaezon" data-cid="UClow5cqIVnkPyv595wyL18g" data-t="الفائزون">
+      <img class="av" src="./avatars/UClow5cqIVnkPyv595wyL18g.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">الفائزون</span>
       <span class="h" dir="auto">@alfaezon</span>
       <span class="c"><span class="n">٣٦٧</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@TarikhStan" target="_blank" rel="noopener noreferrer" data-h="tarikhstan" data-cid="UC-4-KHSUKDlreMZ3oki2BLA" data-t="‫تاريخستان (أرض التاريخ)‬‎">
+      <img class="av" src="./avatars/UC-4-KHSUKDlreMZ3oki2BLA.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">‫تاريخستان (أرض التاريخ)‬‎</span>
       <span class="h" dir="auto">@TarikhStan</span>
       <span class="c"><span class="n">١٤٨</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@OneMessageFoundation" target="_blank" rel="noopener noreferrer" data-h="onemessagefoundation" data-cid="UCvJyEIx_it2jFYP5M1OzGng" data-t="one message foundation">
+      <img class="av" src="./avatars/UCvJyEIx_it2jFYP5M1OzGng.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">One Message Foundation</span>
       <span class="h" dir="auto">@OneMessageFoundation</span>
       <span class="c"><span class="n">١٬٨٢٦</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@Algoayme" target="_blank" rel="noopener noreferrer" data-h="algoayme" data-cid="UCCZGMwUGN1SljcnHeiBlThA" data-t="الشيخ : أحمد بن ناصر القعيمي">
+      <img class="av" src="./avatars/UCCZGMwUGN1SljcnHeiBlThA.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">الشيخ : أحمد بن ناصر القعيمي</span>
       <span class="h" dir="auto">@Algoayme</span>
       <span class="c"><span class="n">٢٢</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@Drzakirchannel" target="_blank" rel="noopener noreferrer" data-h="drzakirchannel" data-cid="UC3YmP7nqf514I1zh1eVbzrA" data-t="dr zakir naik">
+      <img class="av" src="./avatars/UC3YmP7nqf514I1zh1eVbzrA.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">Dr Zakir Naik</span>
       <span class="h" dir="auto">@Drzakirchannel</span>
       <span class="c"><span class="n">٢٬٠٦٥</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@Lisanun_Mobeen" target="_blank" rel="noopener noreferrer" data-h="lisanun_mobeen" data-cid="UCetbPXG0MgVukVfcPIitE8Q" data-t="لسانٌ مُبين">
+      <img class="av" src="./avatars/UCetbPXG0MgVukVfcPIitE8Q.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">لسانٌ مُبين</span>
       <span class="h" dir="auto">@Lisanun_Mobeen</span>
       <span class="c"><span class="n">٤٨</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@FreeQuranEducation" target="_blank" rel="noopener noreferrer" data-h="freequraneducation" data-cid="UCNdUFOtzSx3FS71pHkQLxhQ" data-t="freequraneducation">
+      <img class="av" src="./avatars/UCNdUFOtzSx3FS71pHkQLxhQ.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">FreeQuranEducation</span>
       <span class="h" dir="auto">@FreeQuranEducation</span>
       <span class="c"><span class="n">٨٢٤</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@alghanim1444" target="_blank" rel="noopener noreferrer" data-h="alghanim1444" data-cid="UCcM3bCbAP7AF6K5Zzqsd-3g" data-t="أحمد بن غانم الأسدي">
+      <img class="av" src="./avatars/UCcM3bCbAP7AF6K5Zzqsd-3g.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">أحمد بن غانم الأسدي</span>
       <span class="h" dir="auto">@alghanim1444</span>
       <span class="c"><span class="n">٢٣٠</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@TamayyuzCenter" target="_blank" rel="noopener noreferrer" data-h="tamayyuzcenter" data-cid="UCD1bbG7YdhjhwFHKWiBiD_g" data-t="tamayyuz - تميز">
+      <img class="av" src="./avatars/UCD1bbG7YdhjhwFHKWiBiD_g.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">Tamayyuz - تميز</span>
       <span class="h" dir="auto">@TamayyuzCenter</span>
       <span class="c"><span class="n">٢٠١</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@islamweb" target="_blank" rel="noopener noreferrer" data-h="islamweb" data-cid="UCeH0M5ZjsNE1BDBs-AeH4sA" data-t="islamweb - إسلام ويب">
+      <img class="av" src="./avatars/UCeH0M5ZjsNE1BDBs-AeH4sA.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">Islamweb - إسلام ويب</span>
       <span class="h" dir="auto">@islamweb</span>
       <span class="c"><span class="n">٥١</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@TarteelArabic" target="_blank" rel="noopener noreferrer" data-h="tarteelarabic" data-cid="UCHVX6sawuLNAuRbJdfruXVA" data-t="ترتيل">
+      <img class="av" src="./avatars/UCHVX6sawuLNAuRbJdfruXVA.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">ترتيل</span>
       <span class="h" dir="auto">@TarteelArabic</span>
       <span class="c"><span class="n">٨٨٠</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@alsayyed_ah" target="_blank" rel="noopener noreferrer" data-h="alsayyed_ah" data-cid="UC7AbKZa30XPMInZIsViiBOQ" data-t="أحمد السيد">
+      <img class="av" src="./avatars/UC7AbKZa30XPMInZIsViiBOQ.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">أحمد السيد</span>
       <span class="h" dir="auto">@alsayyed_ah</span>
       <span class="c"><span class="n">٩٩</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@Alrashed1231" target="_blank" rel="noopener noreferrer" data-h="alrashed1231" data-cid="UCzlegKGuJ7NNt-amwTC6Jhw" data-t="قناة الشيخ خالد الراشد">
+      <img class="av" src="./avatars/UCzlegKGuJ7NNt-amwTC6Jhw.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">قناة الشيخ خالد الراشد</span>
       <span class="h" dir="auto">@Alrashed1231</span>
       <span class="c"><span class="n">١٬٨٨٧</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@kareemahelmy" target="_blank" rel="noopener noreferrer" data-h="kareemahelmy" data-cid="UCd6XxjACYBnyw6znN3vXj4Q" data-t="كريم حلمي">
+      <img class="av" src="./avatars/UCd6XxjACYBnyw6znN3vXj4Q.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">كريم حلمي</span>
       <span class="h" dir="auto">@kareemahelmy</span>
       <span class="c"><span class="n">٦</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@newmuslimss" target="_blank" rel="noopener noreferrer" data-h="newmuslimss" data-cid="UCZVyxrYVbLIU0TZX__S81fg" data-t="المسلمون الجدد new muslims">
+      <img class="av" src="./avatars/UCZVyxrYVbLIU0TZX__S81fg.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">المسلمون الجدد New Muslims</span>
       <span class="h" dir="auto">@newmuslimss</span>
       <span class="c"><span class="n">٥٥١</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@Moneim88" target="_blank" rel="noopener noreferrer" data-h="moneim88" data-cid="UCXCW1dYyu-PAUDx8MMr19Yw" data-t="مُنعم - moneim">
+      <img class="av" src="./avatars/UCXCW1dYyu-PAUDx8MMr19Yw.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">مُنعم - Moneim</span>
       <span class="h" dir="auto">@Moneim88</span>
       <span class="c"><span class="n">٥٤١</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@abu_eleneen" target="_blank" rel="noopener noreferrer" data-h="abu_eleneen" data-cid="UCMCbeDAPljiRzXEb_Q3x0WA" data-t="عبدالرحمن ابوالعنين">
+      <img class="av" src="./avatars/UCMCbeDAPljiRzXEb_Q3x0WA.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">عبدالرحمن ابوالعنين</span>
       <span class="h" dir="auto">@abu_eleneen</span>
       <span class="c"><span class="n">٢١٤</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@MaknonOrgSa" target="_blank" rel="noopener noreferrer" data-h="maknonorgsa" data-cid="UC5d9koHFoAas09oRar8Wlpg" data-t="جمعية مكنون">
+      <img class="av" src="./avatars/UC5d9koHFoAas09oRar8Wlpg.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">جمعية مكنون</span>
       <span class="h" dir="auto">@MaknonOrgSa</span>
       <span class="c"><span class="n">٢٢٨</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@dr.mohamedrabieenosier.8835" target="_blank" rel="noopener noreferrer" data-h="dr.mohamedrabieenosier.8835" data-cid="UCWNQ8fBise1Fzi8jiVgOp8w" data-t="د محمد نصير - dr mohamed nossair">
+      <img class="av" src="./avatars/UCWNQ8fBise1Fzi8jiVgOp8w.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">د محمد نصير - Dr Mohamed Nossair</span>
       <span class="h long" dir="auto">@dr.mohamedrabieenosier.8835</span>
       <span class="c"><span class="n">٤٤</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@Academyatmajaleselquran" target="_blank" rel="noopener noreferrer" data-h="academyatmajaleselquran" data-cid="UCxLL2cMFZ1k73NFQdSAt7-g" data-t="أكاديمية مجالس القرآن">
+      <img class="av" src="./avatars/UCxLL2cMFZ1k73NFQdSAt7-g.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">أكاديمية مجالس القرآن</span>
       <span class="h long" dir="auto">@Academyatmajaleselquran</span>
       <span class="c"><span class="n">٣</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@Abgadiyat" target="_blank" rel="noopener noreferrer" data-h="abgadiyat" data-cid="UCSe9e0WmSR5kZolB8N-5hig" data-t="أبجديات أونلاين">
+      <img class="av" src="./avatars/UCSe9e0WmSR5kZolB8N-5hig.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">أبجديات أونلاين</span>
       <span class="h" dir="auto">@Abgadiyat</span>
       <span class="c"><span class="n">٦٤</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@sawtonfasee7" target="_blank" rel="noopener noreferrer" data-h="sawtonfasee7" data-cid="UCsAFesZWPDdfPAzNeSOiE1w" data-t="صَوتٌ فَصيح">
+      <img class="av" src="./avatars/UCsAFesZWPDdfPAzNeSOiE1w.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">صَوتٌ فَصيح</span>
       <span class="h" dir="auto">@sawtonfasee7</span>
       <span class="c"><span class="n">٧٤</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@MongizAlsaqqar" target="_blank" rel="noopener noreferrer" data-h="mongizalsaqqar" data-cid="UCF9Hx3hIbZoTT0Sf7Cw1XZQ" data-t="الدكتور منقذ السقار">
+      <img class="av" src="./avatars/UCF9Hx3hIbZoTT0Sf7Cw1XZQ.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">الدكتور منقذ السقار</span>
       <span class="h" dir="auto">@MongizAlsaqqar</span>
       <span class="c"><span class="n">٤٥</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@DrrAltarefe" target="_blank" rel="noopener noreferrer" data-h="drraltarefe" data-cid="UCe5zP81DqhheRRg3aRq4zXw" data-t="قناة درر الطريفي الرسمية">
+      <img class="av" src="./avatars/UCe5zP81DqhheRRg3aRq4zXw.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">قناة درر الطريفي الرسمية</span>
       <span class="h" dir="auto">@DrrAltarefe</span>
       <span class="c"><span class="n">٥</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@way2allahcom" target="_blank" rel="noopener noreferrer" data-h="way2allahcom" data-cid="UC2iUAy5i4kNR2Q9pckZ3pWQ" data-t="شبكة الطريق الى الله - way2allahcom">
+      <img class="av" src="./avatars/UC2iUAy5i4kNR2Q9pckZ3pWQ.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">شبكة الطريق الى الله - way2allahcom</span>
       <span class="h" dir="auto">@way2allahcom</span>
       <span class="c"><span class="n">٥٦٧</span> مقطع قصير</span>
     </a>
     <a class="chan" href="https://www.youtube.com/@KareemEsmail" target="_blank" rel="noopener noreferrer" data-h="kareemesmail" data-cid="UCsQqxYEBQHILQS237kcoDKw" data-t="kareem esmail">
+      <img class="av" src="./avatars/UCsQqxYEBQHILQS237kcoDKw.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden = true">
       <span class="t" dir="auto">Kareem Esmail</span>
       <span class="h" dir="auto">@KareemEsmail</span>
       <span class="c"><span class="n">١٠٣</span> مقطع قصير</span>

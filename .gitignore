@@ -50,3 +50,12 @@ auditor/
 *.jsonl
 *.npy
 *.zip
+
+# Channel artwork is YouTube's, re-hosted so the landing page asks nothing of a third party.
+# Operator ruling 2026-11-28 11:02Z: it must never enter THIS repo's history, because the repo
+# is public ("أفضّل ما تدخلش الهيستوري"). The page ships 58 <img> tags pointing at
+# ./avatars/<channelId>.jpg; those files are deployed straight to the VPS web root instead, so a
+# fresh clone renders cards as text-only and that is intended. Root-anchored on purpose.
+# Decided BEFORE the first push on purpose: removing blobs later does not remove them from
+# public history.
+/site/avatars/
