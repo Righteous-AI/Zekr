@@ -22,6 +22,29 @@ Working today:
   `/`, and it renders `src/pages/FeedPage.tsx`: a full-screen placeholder that
   shows the app name and nothing else. The Vite starter page (`src/App.tsx`,
   `src/App.css`) has been deleted.
+- A deny-by-default **network fence**, run by two npm scripts (`npm run test` and
+  `npm run check:network`, both executing `tests/network-fence.test.ts`):
+
+  - the code leg scans `src/` source files (`.ts`/`.tsx`/`.js`/`.jsx`) for network
+    primitives — `fetch(`, `XMLHttpRequest`, `WebSocket`, `navigator.sendBeacon`,
+    `new EventSource` — and for `https://` origins, honouring the
+    `youtube.com` / `youtube-nocookie.com` / `tiktok.com` allow-list only inside
+    `src/lib/embeds/`;
+  - the data leg parses `src/data/**/*.json` and host-checks every endpoint: a value
+    under a `url` key (or a key ending `Url`) must parse, must be `https:`, and must
+    match an allow-list host on a **dot boundary** — `www.youtube.com` passes while
+    `youtube.com.attacker.net` and `notyoutube.com` fail — and an off-list endpoint
+    nested inside a legitimate URL fails too;
+  - attribution prose is exempt **by key name** (`note`, `attribution`, `notice`,
+    `license`, `source`, `description`, `comment`), never by path, so the dataset's
+    ODC-By notice stays exactly as it was written;
+  - a missing or unreadable `src/`, and data that will not parse, fail the gate
+    rather than pass blind.
+
+  This adds no network behaviour of its own: it is a guard that turns red if direct
+  media access ever appears. Two forms are known to pass today and are being closed in
+  a follow-up commit: a nested `http://` endpoint inside an allow-listed `https://`
+  value, and a leading-dot host such as `https://.youtube.com/x`.
 
 That is the whole list. Run it today and you get a black screen with the word
 "Zekr" on it: the shell, the router and the styling pipeline are real, the feed
@@ -148,6 +171,25 @@ MIT — see `LICENSE`.
   بيعرضها بـ `RouterProvider`. فيه مسار واحد بس هو `/`، وبيعرض `src/pages/FeedPage.tsx`:
   صفحة فاضلة على قد الشاشة بتوري كلمة اسم التطبيق وبس. صفحة Vite الافتراضية
   (`src/App.tsx` و`src/App.css`) اتحذفت.
+- سياج شبكة مقفول افتراضيًا، بيشتغل بأمرين: `npm run test` و`npm run check:network`،
+  والاتنين بينفّذوا `tests/network-fence.test.ts`:
+
+  - رجل الكود: بيمسح ملفات الكود في `src/` (`ts` و`tsx` و`js` و`jsx`) بحثًا عن أدوات
+    الشبكة (`fetch(` و`XMLHttpRequest` و`WebSocket` و`navigator.sendBeacon` و`new EventSource`)
+    وعن عناوين `https://`؛ المواقع الثلاثة المرخّصة (`youtube.com` و`youtube-nocookie.com`
+    و`tiktok.com`) متقبلة بس جوه `src/lib/embeds/`.
+  - رجل البيانات: بيقرا `src/data/**/*.json` وبيقيس الـ hostname لكل عنوان. أي قيمة تحت
+    مفتاح `url` أو مفتاح منتهي بـ `Url` لازم تتقري، وتكون `https:`، والـ hostname بتاعها
+    يطابق موقع مرخّص **بحدّ النقطة**: `www.youtube.com` يعدّي، و`youtube.com.attacker.net`
+    و`notyoutube.com` يفشلوا. وأي عنوان مخالف مخبّي جوه عنوان صحيح كمان مرفوض.
+  - كلام النسبة معفي **باسم الحقل** (`note` و`attribution` و`notice` و`license` و`source` و
+    `description` و`comment`) ومش بالمسار — عشان كده تنويه رخصة ODC-By جوه ملف البيانات
+    فاضل زي ما كُتب.
+  - لو `src/` مش موجود أو ملف بيانات مابقريش، البوابة بتفشل بدل ما تعدّي وهي عمياء.
+
+  ده ما بيضيفش أي سلوك شبكة؛ هو حارس يحمّر لو أي وصول ميديا مباشر ظهر. فيه شكلين لسه
+  بيعدّوا دلوقتي والبيعلاجوا في commit جاي: عنوان `http://` مخبّي جوه قيمة `https://`
+  مرخّصة، وhost بيبدأ بنقطة زي `https://.youtube.com/x`.
 
 ودول بس. لو شغّلته النهاردة هتشوف شاشة سودا فيها كلمة "Zekr": الهيكل والراوتر
 وماكين التنسيق موجودين فعليًا، الـ feed لسه مش موجود.
