@@ -30,8 +30,9 @@ The app may contact exactly three kinds of origin, for these purposes and no oth
 1. `https://zekr.theredsea.top/reels.json`
    — the feed, GET only, conditional (see Feed law).
 2. The YouTube embed domains (`youtube.com`, `youtube-nocookie.com`, `youtu.be`,
-   `youtubeusercontent.com`) — the official IFrame player only.
-3. `i.ytimg.com` — the poster image for a clip.
+   `youtubeusercontent.com`) — the official IFrame player only. Written only in
+   `src/lib/embeds/hosts.ts`.
+3. `i.ytimg.com` — the poster image for a clip. Written only in `src/lib/embeds/hosts.ts`.
 Nothing else, for any reason. No analytics. No scraping. No downloading. No saved
 video files. No accounts. No self-hosted player code.
 - Gate wording for this app is "no non-embed origin requests", never "zero network".
@@ -57,9 +58,12 @@ video files. No accounts. No self-hosted player code.
   shuffle in silence.
 
 ## Seam wall
-- `src/lib/api.ts` is the seam: the only file in `src/` that calls `fetch(`, names the
-  feed origin, or names the poster host. Pages import the seam. Nothing else reaches
-  the network.
+- `src/lib/api.ts` is the seam: the only file in `src/` that calls `fetch(` or names the
+  feed origin. Pages import the seam. Nothing else reaches the network.
+- `src/lib/embeds/hosts.ts` is the only file that names a playback host — the poster CDN and
+  the official IFrame player. Host and URL knowledge only: no player code (R-37), and mounting
+  the player stays Phase C's act. The seam re-exports `posterUrl` from it, so a page never
+  spells a playback host and never has to know which file holds it.
 - `src/lib/cap/**` is the only place that touches platform globals (storage today).
 - The two exceptions the fence grants are the seam and `src/lib/embeds/` (YouTube
   embed hosts). Nothing else may live in either.

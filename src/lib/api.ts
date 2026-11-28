@@ -1,10 +1,13 @@
-// THE SEAM. The only file in `src/` that names the feed origin or poster host, and the only
-// file that calls `fetch(` (AI_RULES.md → "Network law", enforced literal-by-literal by
-// `tests/network-fence.test.ts`). Three literals, one file, auditable in one breath:
+// THE SEAM. The only file in `src/` that names the feed origin, and the only file that calls
+// `fetch(` (AI_RULES.md → "Network law", enforced literal-by-literal by
+// `tests/network-fence.test.ts`). One host, spelled once, auditable in one breath:
 //
 //   https://zekr.theredsea.top   the feed, the app's own server
-//   https://i.ytimg.com          clip posters
-//   (YouTube embed domains live in `src/lib/embeds/`, the only other sanctioned location.)
+//
+// The playback hosts are not this file's business. `src/lib/embeds/hosts.ts` owns the poster
+// derivation and the official player's source builder, because that is the only other location
+// the fence grants. `posterUrl` is re-exported at the foot of this file, so no page had to
+// change its import when the host moved.
 //
 // Startup ladder (owner decision, option C, 2026-11-28):
 //
@@ -19,7 +22,7 @@
 // baked into the APK would freeze "the daily feed" at build time and grow the install forever.
 
 import { bundledSample } from '../data/source'
-import { normalise, VIDEO_ID, type ChannelRow, type Feed, type Reel } from '../types/reel'
+import { normalise, type ChannelRow, type Feed, type Reel } from '../types/reel'
 import { readCache, writeCache } from './cap/feedStore'
 
 export const FEED_ORIGIN = 'https://zekr.theredsea.top'
@@ -163,17 +166,13 @@ export async function loadFeed(options: FeedLoadOptions = {}): Promise<FeedResul
 }
 
 /**
- * Poster URL. The only place the poster host appears in code, so the fence's `i.ytimg.com`
- * allowance has exactly one owner.
- *
- * The id is validated, not merely escaped. Encoding alone keeps a hostile id inside this origin,
- * but it also produces a request for a poster that cannot exist; an id that is not a YouTube
- * video id gets no URL at all, and the tile renders without a picture.
+ * `posterUrl` re-exported, not implemented here. The poster derivation — and the official
+ * player's source builder that joins it — live in `src/lib/embeds/hosts.ts`, the only location
+ * besides this seam that the fence lets name a playback host. Pages and tests keep importing
+ * `posterUrl` from the seam, so moving the host cost them nothing; a caller that needs a player
+ * source imports it from the embed layer directly.
  */
-export function posterUrl(id: string): string {
-  if (!VIDEO_ID.test(id)) return ''
-  return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`
-}
+export { posterUrl } from './embeds/hosts'
 
 // ---------------------------------------------------------------------------
 // The picker (R-36: choose a CHANNEL first, then a clip — never a clip from the flat list).
