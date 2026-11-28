@@ -164,6 +164,7 @@
   .chan .h { color: var(--ink); font-size: 13.5px; font-weight: 500; line-height: 1.65; text-align: right; overflow-wrap: anywhere; }
   .chan .t { color: var(--body); font-size: 12.5px; font-weight: 600; line-height: 1.4; text-align: right; overflow-wrap: anywhere; }
   .chan .t[hidden] { display: none; }
+  .chan .h { display: none; } /* names-only cards (operator ruling 2026-11-28): the handle stays in data-h, where search reads it */
   .chan .c { color: var(--muted); font-size: 12.5px; }
   .chan .c .n { color: var(--body); }
   .empty { display: none; color: var(--muted); font-size: 14px; margin-top: 24px; }
@@ -665,8 +666,11 @@
 
   // Channel display names come from the same-origin feed, joined on the channelId this page
   // embeds per card (the feed's row shape carries channelId/channelTitle and no handle).
+  // Every card already carries its display name in the shipped bytes, and the cards show the NAME
+  // ONLY (the @handle span is hidden by CSS, per the operator's ruling) — so this request only
+  // refreshes a name when a channel has changed it since the page was built.
   // Deliberately silent: a missing feed, a non-2xx response, unparseable JSON, or a channel the
-  // feed does not mention all leave that card showing its @handle alone. Nothing here retries,
+  // feed does not mention all leave that card showing its baked name. Nothing here retries,
   // logs, or reaches any host but this one.
   fetch('/reels.json', { credentials: 'omit' })
     .then(function (r) {
@@ -701,7 +705,7 @@
       apply()
       void filled
     })
-    .catch(function () { /* silent: @handle-only display is the designed fallback */ })
+    .catch(function () { /* silent: the baked name is the display, so a dead feed changes nothing */ })
 })();
 </script>
 </body>
