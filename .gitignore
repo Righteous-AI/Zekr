@@ -28,6 +28,13 @@ android/keystore.properties
 *.p12
 keystore-info.txt
 
+# local secrets — the YouTube Data API key lives in .env on the owner's machine
+# and never in git; .env.example is the committed empty template. The lane reads
+# it by name only and never prints its value.
+.env
+.env.*
+!.env.example
+
 # the lane's working paper — lives in the repo tree only by accident; never publish it
 auditor/
 
