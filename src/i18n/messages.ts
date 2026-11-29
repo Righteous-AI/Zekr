@@ -25,6 +25,20 @@ export const MESSAGES = {
     en: 'No clips and no connection. Check the network and try again.',
     ar: 'لا توجد مقاطع ولا اتصال. تأكد من الشبكة وحاول مرة أخرى.',
   },
+  offline: { en: 'Offline', ar: 'لا يوجد اتصال' },
+  retry: { en: 'Try again', ar: 'إعادة المحاولة' },
+  settings: { en: 'Settings', ar: 'الإعدادات' },
+  autoplay: { en: 'Autoplay', ar: 'تشغيل تلقائي' },
+  sound: { en: 'Sound', ar: 'الصوت' },
+  theme: { en: 'Theme', ar: 'المظهر' },
+  language: { en: 'Language', ar: 'اللغة' },
+  channel: { en: 'Channel', ar: 'القناة' },
+  refresh: { en: 'Refresh', ar: 'تحديث' },
+  light: { en: 'Light', ar: 'فاتح' },
+  dark: { en: 'Dark', ar: 'داكن' },
+  system: { en: 'System', ar: 'النظام' },
+  english: { en: 'English', ar: 'الإنجليزية' },
+  arabic: { en: 'Arabic', ar: 'العربية' },
 } as const
 
 /** Every catalog key. A caller can only ask for one of these, and a typo fails the type. */
@@ -41,3 +55,14 @@ export type Lang = 'en' | 'ar'
 export function t(key: MessageKey, lang: Lang): string {
   return MESSAGES[key][lang]
 }
+
+/**
+ * B40 grew this catalog from seven pairs to twenty-one: the settings labels (B41 reads them), the
+ * offline overlay pair, and the retry/refresh copy B43 and B47 will read. The Arabic half of
+ * `offline` is the operator's own hand-named bytes, `لا يوجد اتصال`, carried as printed in the card
+ * (NFC, 24 bytes) and guarded in NFC by the golden test as well as by the card leg. Every other
+ * Arabic wording here is the translator's choice and stands for the operator's review, exactly
+ * as the header of this file has always said. Nothing in `src/` reads the fourteen new keys yet —
+ * that is B41, B43 and B47 — and `tests/i18n-catalog-golden.test.ts` carries all forty-two halves
+ * as literals, copied from these bytes by script in the SAME commit, per B34's method.
+ */
