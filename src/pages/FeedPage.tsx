@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type UIEvent } from 'react'
 import { buildQueue, loadFeed, posterUrl, usesChannelFirst, type FeedResult } from '../lib/api'
 import { t, type MessageKey } from '../i18n/messages'
+import ReelPlayer from '../components/ReelPlayer'
 
 /**
  * Temporary render of whatever the ladder produced.
@@ -23,8 +24,14 @@ function Label({ k }: { k: MessageKey }) {
   )
 }
 
-/** The list screen renders this many clips; paging is a later step. */
+/** The list screen renders this many clips; the reader swipes through them one tile at a time. */
 const PAGE = 40
+
+/**
+ * The preload window, in tiles: exactly the tile AFTER the active one builds a player, and no tile
+ * further than that does. Widening it is B46's law about the tail, not a knob to turn here.
+ */
+const LOOKAHEAD = 1
 
 /**
  * The poster half of one tile — the guard, lifted out of the map so it can be rendered in a test.
@@ -81,6 +88,8 @@ export function SourceLine({
 
 export default function FeedPage() {
   const [result, setResult] = useState<FeedResult | null>(null)
+  /** Which tile the reader is on. One number, owned by the page: the player never decides it. */
+  const [activeIndex, setActiveIndex] = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -98,6 +107,21 @@ export default function FeedPage() {
     if (result?.feed == null) return []
     return buildQueue(result.feed.reels, result.feed.channels).slice(0, PAGE)
   }, [result])
+
+  /**
+   * Which tile is on screen, read from the scroller rather than guessed. The tiles are uniform and
+   * snap-paged, so one tile is one step and the scroll offset says which step is in view: swipe up
+   * advances, swipe down returns, and this only listens. A tile the reader is leaving hands its
+   * player back inside the player itself (its own screen-ownership report), so the page's job here
+   * is only to say which tile may sound.
+   */
+  const onScroll = (event: UIEvent<HTMLDivElement>) => {
+    const scroller = event.currentTarget
+    const step = scroller.firstElementChild?.clientHeight ?? 0
+    if (step <= 0) return
+    const index = Math.min(Math.max(Math.round(scroller.scrollTop / step), 0), Math.max(queue.length - 1, 0))
+    if (index !== activeIndex) setActiveIndex(index)
+  }
 
   const feed = result?.feed ?? null
   const sourceKey: MessageKey | null =
@@ -130,15 +154,22 @@ export default function FeedPage() {
           </p>
         </div>
       )}
-      <div className="min-h-0 flex-1 overflow-y-auto snap-y snap-mandatory">
-        {queue.map((reel) => {
+      <div className="min-h-0 flex-1 overflow-y-auto snap-y snap-mandatory" onScroll={onScroll}>
+        {queue.map((reel, index) => {
           // Empty means the id is not a video id, so no poster request is built for it at all.
           const poster = posterUrl(reel.id)
           return (
             <article key={reel.id} className="min-h-[70vh] snap-start border-b border-zinc-800 p-3">
-              {/* Poster only: the sanctioned YouTube embed player replaces this tile in the next
-                  step, and nothing here can load a video from any other source. */}
+              {/* The poster stays the tile's still surface: the guard owns the page's one `img`, and
+                  it is what a reader sees before a player exists at all. The player mounts BESIDE it,
+                  built only for the active tile and for the single tile this page looks ahead to --
+                  the platform's own player, from the hosts table, for a clip this queue chose. */}
               <PosterSlot poster={poster} />
+              <ReelPlayer
+                active={index === activeIndex}
+                preloadNext={index === activeIndex + LOOKAHEAD}
+                reelId={reel.id}
+              />
               <h2 className="mt-2 text-base font-medium">{reel.title}</h2>
               <p className="mt-1 text-xs opacity-70">{reel.channel}</p>
             </article>
