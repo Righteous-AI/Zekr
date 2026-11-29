@@ -46,6 +46,7 @@ const SEAM_FILE = join('src', 'lib', 'api.ts')
 // the fallback cannot drift into the bundle from a component.
 const DATA_ENTRY_FILE = join('src', 'data', 'source.ts')
 const CODE_EXT = ['.ts', '.tsx', '.js', '.jsx']
+const TEXT_EXT = ['.json', '.md', '.txt', '.html', '.css', '.svg', '.yml', '.yaml', '.webmanifest', '.properties']
 const ALLOWED_HOSTS = ['youtube.com', 'youtube-nocookie.com', 'youtu.be', 'youtubeusercontent.com', 'i.ytimg.com', 'zekr.theredsea.top']
 const PROSE_KEYS = ['note', 'attribution', 'notice', 'license', 'source', 'description', 'comment']
 // A literal https:// origin, as the card writes it: stops at quotes, brackets, commas.
@@ -92,7 +93,7 @@ function isAllowedHost(host: string): boolean {
 }
 
 /** Where a literal for this host is allowed to be written. Two locations, three groups:
- *  the embed dir owns the playback hosts, the seam owns the feed host and the poster host. */
+ *  the embed dir owns the playback hosts and the poster host, the seam owns the feed host. */
 function allowedLocationsFor(host: string): Array<'embeds' | 'seam'> {
   if (host === FEED_HOST) return ['seam']
   if (host === POSTER_HOST) return ['embeds']
@@ -221,6 +222,26 @@ describe('network fence', () => {
   it('code leg: no unsanctioned network use in any src/ source file', () => {
     const files = codeFiles()
     expect(files.length, `no ${CODE_EXT.join('/')} files under ${SRC_DIR}/ -- refuses to pass blind`).toBeGreaterThan(0)
+    const violations = files.flatMap((f) => scanCodeText(readFileSync(f).toString('latin1'), f, isInsideEmbeds(f), isSeam(f)))
+    expect(violations, report(violations)).toEqual([])
+  })
+
+  // File law: the same matcher over every shipped TEXT file under src/, whatever its extension.
+  // The code leg owns CODE_EXT and the data legs own src/data/, so both sets are DROPPED here
+  // rather than re-judged under the wrong rules -- one matcher, one message format, no double scan.
+  // Honest limits, written as decisions and not surprises: binaries sit outside TEXT_EXT
+  // (src/assets/hero.png is not swept); an http:// origin in a text file is outside the https-only
+  // HTTPS_LITERAL matcher, and widening MARKERS to reach it would drag in the www.w3.org namespace
+  // URIs the two bundled SVGs carry -- a separate decision with its own card; a plant inside
+  // src/data/ is judged by the data legs, with their parsed-JSON prose-key rules, not here.
+  it('file law: every shipped text file under src/ outside src/data/ is host-checked whatever its extension', () => {
+    const files = readDir(SRC_DIR, 'text files to host-check')
+      .map((f) => normalize(f))
+      .filter((f) => !CODE_EXT.includes(extname(f)))
+      .filter((f) => !f.startsWith(`${DATA_DIR}/`))
+      .filter((f) => TEXT_EXT.includes(extname(f)))
+      .sort()
+    expect(files.length, `no ${TEXT_EXT.join('/')} files under ${SRC_DIR}/ outside ${DATA_DIR}/ -- refuses to pass blind`).toBeGreaterThan(0)
     const violations = files.flatMap((f) => scanCodeText(readFileSync(f).toString('latin1'), f, isInsideEmbeds(f), isSeam(f)))
     expect(violations, report(violations)).toEqual([])
   })
