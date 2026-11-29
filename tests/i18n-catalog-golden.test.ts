@@ -2,12 +2,12 @@
  * B34 — the GOLDEN COPY of the strings this app ships, and the reason it is written the
  * long way round.
  *
- * This file is the statement of what ships. Its forty-two halves are a THIRD object in the room: they
+ * This file is the statement of what ships. Its forty-four halves are a THIRD object in the room: they
  * are carried as literals here and compared against the catalog, so a byte changed in
  * `src/i18n/messages.ts` fails a test rather than only a card leg or an out-of-band diff. The
  * literals were transcribed from `git show d2b6d78:src/i18n/messages.ts` lines 18-27 by a script that
  * copied the bytes, never by a hand that retyped them — the block is NFC and carries U+2026 twice,
- * U+0623 three times, four shadda, a fathatan, a kasratan and two em dashes, every one of which has a
+ * U+0623 four times, four shadda, a fathatan, a kasratan and two em dashes, every one of which has a
  * display-identical, byte-different alternative. Any editor or tool that "normalizes" this file on
  * save turns it red; that is the design, so do not tidy what it flags.
  *
@@ -41,8 +41,8 @@ import { describe, expect, it } from 'vitest'
 
 import { MESSAGES, t, type Lang, type MessageKey } from '../src/i18n/messages'
 
-/** Forty-two literals, one per shipped half: fourteen copied from `d2b6d78`, twenty-eight from the
- *  catalog lines this card grew at `f1ee410`, all of them by script. */
+/** Forty-four literals, one per shipped half: fourteen copied from `d2b6d78`, twenty-eight from the
+ *  catalog lines this card grew at `f1ee410`, two transcribed by the B49 card, all of them by script. */
 const GOLDEN = {
   loading: { en: 'loading…', ar: 'جارٍ التحميل…' },
   live: { en: 'live', ar: 'مباشر' },
@@ -59,6 +59,7 @@ const GOLDEN = {
   settings: { en: 'Settings', ar: 'الإعدادات' },
   autoplay: { en: 'Autoplay', ar: 'تشغيل تلقائي' },
   sound: { en: 'Sound', ar: 'الصوت' },
+  unmute: { en: 'Unmute', ar: 'أظهر الصوت' },
   theme: { en: 'Theme', ar: 'المظهر' },
   language: { en: 'Language', ar: 'اللغة' },
   channel: { en: 'Channel', ar: 'القناة' },
@@ -86,7 +87,7 @@ describe('golden copy of the shipped strings (B34)', () => {
     for (const key of golden) {
       expect(catalog.has(key), `golden key ${key} is not in the catalog — the catalog dropped a shipped pair`).toBe(true)
     }
-    expect(golden.size, 'the golden carries twenty-one pairs').toBe(21)
+    expect(golden.size, 'the golden carries twenty-two pairs').toBe(22)
   })
 
   it('every golden entry is a pair with exactly the two shipped languages', () => {
@@ -95,7 +96,7 @@ describe('golden copy of the shipped strings (B34)', () => {
     }
   })
 
-  // The forty-two literal comparisons, each against BOTH readers: the table itself and the only
+  // The forty-four literal comparisons, each against BOTH readers: the table itself and the only
   // function a page is allowed to use. `toBe` on strings is codepoint-sequence identity, which is
   // byte identity once both are UTF-8, so the buffer comparison below is belt-and-braces over the
   // same claim rather than a second opinion.
@@ -103,7 +104,7 @@ describe('golden copy of the shipped strings (B34)', () => {
   // The `as MessageKey` cast is safe only because the key-set leg above runs in this same file. If
   // the two key sets ever diverge, `t()` returns undefined for the unknown key and these assertions
   // go red — they never pass on the strength of the cast.
-  it('all forty-two shipped halves are byte-identical to the golden, through MESSAGES and through t()', () => {
+  it('all forty-four shipped halves are byte-identical to the golden, through MESSAGES and through t()', () => {
     for (const key of GOLDEN_KEYS) {
       for (const lang of LANGS) {
         const want = GOLDEN[key][lang]
@@ -134,7 +135,7 @@ describe('golden copy of the shipped strings (B34)', () => {
     const shipped = halves.join('')
     const count = (ch: string) => [...shipped].filter((c) => c === ch).length
     expect(count('…'), 'HORIZONTAL ELLIPSIS, twice').toBe(2)
-    expect(count('أ'), 'ALEF WITH HAMZA ABOVE, three times').toBe(3)
+    expect(count('أ'), 'ALEF WITH HAMZA ABOVE, four times').toBe(4)
     expect(count('ّ'), 'SHADDA, four times').toBe(4)
     expect(count('ً'), 'FATHATAN, once').toBe(1)
     expect(count('ٍ'), 'KASRATAN, once').toBe(1)

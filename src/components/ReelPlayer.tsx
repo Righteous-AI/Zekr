@@ -364,7 +364,7 @@ export default function ReelPlayer({ reelId, active, preloadNext, onSkip }: Reel
           }}
           type="button"
         >
-          {t('sound', lang)}
+          {t('unmute', lang)}
         </button>
       ) : null}
     </div>

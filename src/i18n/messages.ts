@@ -30,6 +30,7 @@ export const MESSAGES = {
   settings: { en: 'Settings', ar: 'الإعدادات' },
   autoplay: { en: 'Autoplay', ar: 'تشغيل تلقائي' },
   sound: { en: 'Sound', ar: 'الصوت' },
+  unmute: { en: 'Unmute', ar: 'أظهر الصوت' },
   theme: { en: 'Theme', ar: 'المظهر' },
   language: { en: 'Language', ar: 'اللغة' },
   channel: { en: 'Channel', ar: 'القناة' },
@@ -63,6 +64,11 @@ export function t(key: MessageKey, lang: Lang): string {
  * (NFC, 24 bytes) and guarded in NFC by the golden test as well as by the card leg. Every other
  * Arabic wording here is the translator's choice and stands for the operator's review, exactly
  * as the header of this file has always said. Nothing in `src/` reads the fourteen new keys yet —
- * that is B41, B43 and B47 — and `tests/i18n-catalog-golden.test.ts` carries all forty-two halves
+ * that is B41, B43 and B47 — and `tests/i18n-catalog-golden.test.ts` carries all forty-four halves
  * as literals, copied from these bytes by script in the SAME commit, per B34's method.
+ *
+ * B49 grew this catalog to twenty-two pairs with one addition: `unmute`, whose AR half
+ * `أظهر الصوت` is the operator's hand-named bytes (NFC, 19 bytes, sha256[0:16]
+ * 66c6e031897a199e), carried as printed in the card and copied to the golden by script in
+ * the SAME commit; the ReelPlayer button that borrowed `sound` moved to the new key there.
  */
