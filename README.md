@@ -89,6 +89,21 @@ shuffle over all 10,461 rows would let a 300-clip channel take almost every slot
 bury a 3-clip channel forever. A feed whose rows carry no usable `channelId` says so
 on screen instead of quietly becoming a flat shuffle.
 
+## Assumptions
+
+The rules the app is built on, gathered in one place because several cards depend on their exact
+wording: the settings state (B39) and its strings (B40), the settings screen (B41), the player that
+reads them (B42), and the queue law the last two lines describe (B46's legs pin the behaviour; this
+section is the paragraph all five lines live in).
+
+- Theme defaults to the system setting: `light` and `dark` are the only two overrides a user gets.
+- Language follows the device with Arabic as the fallback: the app asks the handset first and answers
+  `ar` when the handset cannot say, or says a language this build has no catalog for.
+- Settings persist locally only: what a user chooses is written to that device's own storage and is
+  never uploaded, synced, or sent to the feed server.
+- Each new batch avoids videos already shown in this session until all have been shown, then reshuffles everything.
+- The same-channel no-back-to-back rule applies across batch boundaries, so a batch seam is not a chance to repeat a channel.
+
 ## Reel list format
 
 The live feed is `zekr-reels-v3`:
