@@ -351,8 +351,19 @@ describe('network fence', () => {
     expect(seam).toContain('bundledSample')
   })
 
+  // every code file outside src/lib/cap/ is inside this law now - pages and components included, any spelling.
+  // The claimant is this leg's own title (R-38): it has always said "pages", while the filter below narrowed
+  // the region to src/lib/ minus cap/. B37's ruling decides the mismatch -- the promise does not shrink to fit
+  // the filter, the filter grows to keep the promise -- so exactly one conjunct is deleted here and the title
+  // bytes stay untouched. cap/ remains the SOLE exempt home: it is the native bridge, and cap/settingsStore.ts
+  // plus cap/feedStore.ts are the only files in src/ whose job is to hold these globals (measured at this base:
+  // the word census anywhere else under src/ is ZERO, which is why the widened law sweeps no product byte).
+  // Widening costs no traversal because codeFiles() already walks all of src/ for CODE_EXT. The pattern is
+  // word-boundary, so dot form, bracket form (localStorage['x']), a globalThis['localStorage'] read and an
+  // aliased const all name the same violation -- a spelling is not a defence. src/components/ does not exist
+  // at this base (measured); when B42 lands it, this leg sees it with no further act.
   it('storage lives behind src/lib/cap/, so pages cannot touch platform globals', () => {
-    const files = codeFiles().filter((f) => f.startsWith('src/lib/') && !f.startsWith('src/lib/cap/'))
+    const files = codeFiles().filter((f) => !f.startsWith('src/lib/cap/'))
     const offenders = files.filter((f) => /\b(localStorage|indexedDB|sessionStorage)\b/.test(readFileSync(f, 'utf8')))
     expect(offenders.map((f) => relative('.', f))).toEqual([])
   })
