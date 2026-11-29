@@ -1,0 +1,189 @@
+import { useEffect, useState } from 'react'
+
+import {
+  getSettings,
+  subscribeSettings,
+  updateSettings,
+  type Settings,
+  type Theme,
+} from '../lib/cap/settingsStore'
+import { t } from '../i18n/messages'
+
+/**
+ * THE SETTINGS SCREEN — operator item 2's UI half, and the only place in this app that offers a
+ * channel picker.
+ *
+ * Three laws shape this file, and each of them is a leg someone fires rather than a preference of
+ * mine:
+ *
+ *  - **The store is the only persistence door.** Every read is `getSettings()`, every write is
+ *    `updateSettings(patch)`. No page touches web storage by name or by hand — the file that owns it is
+ *    `src/lib/cap/settingsStore.ts` (B39), and this card fires its own zero-global leg over
+ *    `src/pages/` to prove it. That leg lives HERE because the shipped fence leg cannot see this
+ *    directory at all: its scan is `src/lib/` minus `cap/` (`tests/network-fence.test.ts:355`).
+ *    The fence-side widening is B48's, measured and cut as its own card, not quietly borrowed here.
+ *  - **The screen holds no strings.** Six of B40's catalog keys carry every word the user reads —
+ *    `settings`, `autoplay`, `sound`, `theme`, `language`, `channel` — plus the option names
+ *    `light` / `dark` / `system` and `english` / `arabic`, all through `t()`. **No Arabic is typed
+ *    in this file**: the halves live in the catalog and are guarded byte-for-byte by B34's golden,
+ *    so a retype here would be a second, unguarded copy of a string that has display-identical,
+ *    byte-different twins.
+ *  - **The theme leaves this file as an attribute, not a colour.** The setting is written to
+ *    `data-theme` on the document root and `src/index.css` answers it with tokens. This component
+ *    decides no colour of its own, which is the only reason the same hook still holds when B42's
+ *    player and the feed chrome land.
+ *
+ * What this screen deliberately does not do, said where a reader will look for it: it starts no
+ * player and reads no feed (B42); it has no entry button in the feed, because the feed chrome is
+ * B42's card — until then the route is reachable by hash (`#/settings`), which is how QA reaches it
+ * today; and it invents no channel list — see `channels` below.
+ */
+
+/** One choice in the picker. `id` is exactly what the store keeps as `channelPick`. */
+interface ChannelOption {
+  id: string
+  /** Optional display name. With no name the id is shown as-is; this file never guesses one. */
+  name?: string
+}
+
+interface SettingsPageProps {
+  /**
+   * The channels a user may pin, supplied by whoever knows them.
+   *
+   * A prop with an empty default, not a constant in this file: the only channel lists this build
+   * knows about arrive with the feed (B42's card), and the bundled sample ships none of them
+   * (`tests/data-truth.test.ts:186` pins `channels` at zero rows). Anything typed here would be
+   * invented data the moment it disagreed with the seam. Supplied or not, the picker still does
+   * its job: it always offers "no pin", and whatever the store already holds stays visible and
+   * clearable even when no list was passed at all.
+   */
+  channels?: readonly ChannelOption[]
+}
+
+const THEMES: readonly Theme[] = ['system', 'light', 'dark']
+const LANGUAGES = ['ar', 'en'] as const
+
+/** Which catalog key names each option. The words are B40's; this map only points at them. */
+const THEME_KEYS = { system: 'system', light: 'light', dark: 'dark' } as const
+const LANGUAGE_KEYS = { ar: 'arabic', en: 'english' } as const
+
+export default function SettingsPage({ channels = [] }: SettingsPageProps) {
+  // The store is read once to mount and never copied into a second source of truth afterwards.
+  const [settings, setSettings] = useState<Settings>(() => getSettings())
+
+  // ...and every later change arrives through the subscription, so another writer (B42's player, a
+  // second surface) repaints this screen instead of contradicting it. The unsubscribe is the
+  // cleanup: leaving the route cannot strand a listener in the store's Set.
+  useEffect(() => subscribeSettings(setSettings), [])
+
+  // The theme hook. This is the whole of what the theme setting does in this card: it puts the
+  // decided value on the document root and gets out of the way. `system` is written as `system`
+  // and resolved by `index.css` against the device preference, which keeps a platform global
+  // (`matchMedia`) out of a screen whose card law is that screens touch no platform globals.
+  useEffect(() => {
+    const root = document.documentElement
+    root.setAttribute('data-theme', settings.theme)
+    return () => {
+      root.removeAttribute('data-theme')
+    }
+  }, [settings.theme])
+
+  /** The catalog's own two languages; anything the store holds that is not one of them reads AR. */
+  const lang: 'ar' | 'en' = settings.language === 'en' ? 'en' : 'ar'
+
+  // A pin the supplied list does not know is appended rather than dropped, so a stored value is
+  // never invisible — a picker that silently displays "no pin" while the store holds an id would
+  // be this screen lying about the settings it is supposed to edit.
+  const options: ChannelOption[] = [...channels]
+  if (settings.channelPick !== null && !options.some((channel) => channel.id === settings.channelPick)) {
+    options.push({ id: settings.channelPick })
+  }
+
+  return (
+    <main className="settings-screen" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+      <h1>{t('settings', lang)}</h1>
+
+      <section className="settings-group">
+        <label className="settings-row">
+          <span>{t('autoplay', lang)}</span>
+          <input
+            type="checkbox"
+            role="switch"
+            checked={settings.autoplay}
+            onChange={(event) => updateSettings({ autoplay: event.target.checked })}
+          />
+        </label>
+
+        <label className="settings-row">
+          <span>{t('sound', lang)}</span>
+          <input
+            type="checkbox"
+            role="switch"
+            checked={settings.sound}
+            onChange={(event) => updateSettings({ sound: event.target.checked })}
+          />
+        </label>
+      </section>
+
+      <fieldset className="settings-group">
+        <legend>{t('theme', lang)}</legend>
+        {THEMES.map((theme) => (
+          <label className="settings-row" key={theme}>
+            <span>{t(THEME_KEYS[theme], lang)}</span>
+            <input
+              type="radio"
+              name="theme"
+              value={theme}
+              checked={settings.theme === theme}
+              onChange={() => updateSettings({ theme })}
+            />
+          </label>
+        ))}
+      </fieldset>
+
+      <fieldset className="settings-group">
+        <legend>{t('language', lang)}</legend>
+        {LANGUAGES.map((code) => (
+          <label className="settings-row" key={code}>
+            <span>{t(LANGUAGE_KEYS[code], lang)}</span>
+            <input
+              type="radio"
+              name="language"
+              value={code}
+              checked={lang === code}
+              onChange={() => updateSettings({ language: code })}
+            />
+          </label>
+        ))}
+      </fieldset>
+
+      <section className="settings-group">
+        <label className="settings-row" htmlFor="zekr-channel-pick">
+          <span>{t('channel', lang)}</span>
+          {/*
+            `''` in the widget is the store's `null`: every channel, which is what B39's law literal
+            means by "all". Its label reuses the field's own key because B40's catalog has no
+            "all channels" string and this card may not add one — `src/i18n/messages.ts` is one of
+            the thirteen protected digests here. The right fix is a catalog key cut by a card that
+            owns that file; it is named in my report rather than smuggled in as an English literal
+            inside a screen that has sworn off holding strings.
+          */}
+          <select
+            id="zekr-channel-pick"
+            value={settings.channelPick ?? ''}
+            onChange={(event) =>
+              updateSettings({ channelPick: event.target.value === '' ? null : event.target.value })
+            }
+          >
+            <option value="">{t('channel', lang)}</option>
+            {options.map((channel) => (
+              <option value={channel.id} key={channel.id}>
+                {channel.name ?? channel.id}
+              </option>
+            ))}
+          </select>
+        </label>
+      </section>
+    </main>
+  )
+}

@@ -1,3 +1,117 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+ * THE THEME HOOK — B41.
+ *
+ * `src/pages/SettingsPage.tsx` writes the user's theme setting onto the document root as
+ * `data-theme` and decides nothing about colour; this file is the only place a colour is decided.
+ * Three values answer: the two the user chose outright, and `system`, which is resolved HERE rather
+ * than in JavaScript so that a screen never reads a platform global to find out what the device
+ * wants — the attribute stays `data-theme='system'` and the media query below decides the tokens.
+ *
+ * The tokens are declared on `:root` and re-declared per theme, which is what lets a later surface
+ * opt in by consuming `var(--zekr-*)` instead of inventing a palette. The painted selectors below
+ * are scoped to this card's own screen on purpose: the feed keeps its current look until B42
+ * rebuilds the feed chrome, and that card can then point its own selectors at the same tokens.
+ *
+ * No URL, no font import, no external reference of any kind: this file is swept for origin markers
+ * by the shipped fence leg `file law: every shipped text file under src/ ... whatever its
+ * extension`, so a `src=` here would be a violation, not a shortcut.
+ */
+
+:root {
+  --zekr-bg: #f8fafc;
+  --zekr-fg: #0f172a;
+  --zekr-muted: #475569;
+  --zekr-line: #cbd5e1;
+  --zekr-accent: #0f766e;
+}
+
+[data-theme='light'] {
+  --zekr-bg: #f8fafc;
+  --zekr-fg: #0f172a;
+  --zekr-muted: #475569;
+  --zekr-line: #cbd5e1;
+  --zekr-accent: #0f766e;
+}
+
+[data-theme='dark'] {
+  --zekr-bg: #0b1220;
+  --zekr-fg: #e2e8f0;
+  --zekr-muted: #94a3b8;
+  --zekr-line: #1e293b;
+  --zekr-accent: #5eead4;
+}
+
+/* The unresolved case: start from the light tokens, then let the device decide. */
+[data-theme='system'] {
+  --zekr-bg: #f8fafc;
+  --zekr-fg: #0f172a;
+  --zekr-muted: #475569;
+  --zekr-line: #cbd5e1;
+  --zekr-accent: #0f766e;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme='system'] {
+    --zekr-bg: #0b1220;
+    --zekr-fg: #e2e8f0;
+    --zekr-muted: #94a3b8;
+    --zekr-line: #1e293b;
+    --zekr-accent: #5eead4;
+  }
+}
+
+.settings-screen {
+  background: var(--zekr-bg);
+  color: var(--zekr-fg);
+  min-height: 100vh;
+  padding: 1.5rem;
+}
+
+.settings-screen h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0 0 1.25rem;
+}
+
+.settings-group {
+  border: 1px solid var(--zekr-line);
+  border-radius: 0.75rem;
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+}
+
+.settings-group legend {
+  color: var(--zekr-muted);
+  font-size: 0.875rem;
+  padding: 0 0.375rem;
+}
+
+/* One control per row, label on the reading side, widget on the far side — `dir` on the screen
+   flips the whole layout for AR, so nothing here needs an rtl twin. */
+.settings-row {
+  align-items: center;
+  border-bottom: 1px solid var(--zekr-line);
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  padding: 0.625rem 0;
+}
+
+.settings-row:last-child {
+  border-bottom: 0;
+}
+
+.settings-row select,
+.settings-row input[type='radio'] {
+  accent-color: var(--zekr-accent);
+}
+
+.settings-row input[type='checkbox'] {
+  accent-color: var(--zekr-accent);
+  height: 1.25rem;
+  width: 1.25rem;
+}
