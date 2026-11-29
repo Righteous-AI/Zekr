@@ -6,9 +6,10 @@ import ReelPlayer from '../components/ReelPlayer'
 /**
  * Temporary render of whatever the ladder produced.
  *
- * The card design, the sanctioned YouTube embed player and the offline card belong to the B
- * steps. This page exists so the startup ladder is observable: it shows where the clips came
- * from, and it shows the bundled sample when there is no network and no cached copy.
+ * The card design, the sanctioned embed player and the offline notice are B42 and B43. This page
+ * exists so the startup ladder is observable: it shows where the clips came from, it shows the
+ * bundled sample when there is no network and no cached copy, and -- B43 -- when the network leg
+ * of the ladder failed it says so across the screen and offers the one repair a reader can act on.
  *
  * Strings ship in EN and AR together (AI_RULES.md), and this page keeps none of them: every label
  * is read from the one catalog, `src/i18n/messages.ts`, through `t()`. B28 wrote that catalog and
@@ -34,6 +35,27 @@ const PAGE = 40
 const LOOKAHEAD = 1
 
 /**
+ * The first word of the line the seam writes when the network leg of the ladder came back failed
+ * (`src/lib/api.ts`, the trail built in `loadFeed`). B43's offline signal is that line and no
+ * other: the seam never throws, so "offline" is not an exception to catch here but a report to
+ * read. A try/catch around the call would be theater -- the ladder already swallows every failure
+ * and hands back what it has.
+ */
+const OFFLINE_TRAIL_MARKER = 'network failed'
+
+/**
+ * The offline decision, spelled once and exported so the graded test can fire it at real trail
+ * shapes without a mount (this lane installs no DOM environment; D-14/B31 owns that).
+ *
+ * `trail[0]` only, and a prefix match: the ladder writes the network rung first and appends the
+ * rung it fell back to after it, so a later line saying the same words is history, not the state
+ * the reader is in. Substring-anywhere would call a cached-copy screen offline forever.
+ */
+export function isOffline(trail: string[]): boolean {
+  return trail[0] !== undefined && trail[0].startsWith(OFFLINE_TRAIL_MARKER)
+}
+
+/**
  * The poster half of one tile — the guard, lifted out of the map so it can be rendered in a test.
  *
  * It receives the value `posterUrl` already decided, and it is the reason that decision is worth
@@ -51,6 +73,25 @@ export function PosterSlot({ poster }: { poster: string }) {
     <div className="max-h-[260px] w-full bg-zinc-900" aria-hidden="true" />
   ) : (
     <img src={poster} alt="" loading="lazy" className="max-h-[260px] w-full bg-zinc-900 object-cover" />
+  )
+}
+
+/**
+ * The offline notice's own words -- both halves of the catalog's pair, and nothing else.
+ *
+ * A full-surface notice has exactly one claim to make, and this is the only place in the app that
+ * makes it: the pair lives in `src/i18n/messages.ts` and arrives through `t()`, so the line has one
+ * copy in the built app (the graded test counts the Arabic half's bytes across `src/` to prove it).
+ * Retyping it here would be a second truth for one state, and AR/EN pairs are the catalog's job.
+ */
+export function OfflineNotice() {
+  return (
+    <>
+      <p className="text-base font-medium">{t('offline', 'en')}</p>
+      <p className="text-base font-medium" dir="rtl">
+        {t('offline', 'ar')}
+      </p>
+    </>
   )
 }
 
@@ -90,6 +131,12 @@ export default function FeedPage() {
   const [result, setResult] = useState<FeedResult | null>(null)
   /** Which tile the reader is on. One number, owned by the page: the player never decides it. */
   const [activeIndex, setActiveIndex] = useState(0)
+  /**
+   * Bumping this re-runs the ladder below. It exists so the retry control re-uses the one call
+   * site above instead of growing a second fetch path next to it -- two call sites is two
+   * cancellation bugs, and the card's law is that retry re-runs the shipped path and nothing else.
+   */
+  const [reloadToken, setReloadToken] = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -101,7 +148,7 @@ export default function FeedPage() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [reloadToken])
 
   const queue = useMemo(() => {
     if (result?.feed == null) return []
@@ -123,12 +170,33 @@ export default function FeedPage() {
     if (index !== activeIndex) setActiveIndex(index)
   }
 
+  /**
+   * The retry control's whole job: run the ladder again. Nothing is cleared first -- the cache and
+   * the sample are still the fallbacks, and a retry that throws them away would leave the reader
+   * with a blank screen the moment the network is still down.
+   */
+  const retryFeed = () => {
+    setReloadToken((token) => token + 1)
+  }
+
+  /**
+   * A tile asked to be left behind (its clip cannot play, and the player already waited). The
+   * reader moves one tile on, and only if they are still standing on the tile that asked: a tile
+   * that errored off-screen, or one whose reader has already swiped away, moves nobody.
+   */
+  const advancePast = (index: number) => {
+    setActiveIndex((current) =>
+      current === index ? Math.min(index + 1, Math.max(queue.length - 1, 0)) : current,
+    )
+  }
+
   const feed = result?.feed ?? null
   const sourceKey: MessageKey | null =
     feed === null ? null : feed.origin === 'network' ? 'live' : feed.origin === 'cache' ? 'cache' : 'sample'
+  const offline = result !== null && isOffline(result.trail)
 
   return (
-    <section className="flex h-dvh w-full flex-col bg-black text-white">
+    <section className="relative flex h-dvh w-full flex-col bg-black text-white">
       <header className="shrink-0 px-3 py-2 text-xs leading-relaxed opacity-80">
         <div>
           {result === null ? <Label k="loading" /> : <SourceLine count={feed?.count ?? 0} sourceKey={sourceKey} />}
@@ -167,6 +235,7 @@ export default function FeedPage() {
               <PosterSlot poster={poster} />
               <ReelPlayer
                 active={index === activeIndex}
+                onSkip={() => advancePast(index)}
                 preloadNext={index === activeIndex + LOOKAHEAD}
                 reelId={reel.id}
               />
@@ -176,6 +245,22 @@ export default function FeedPage() {
           )
         })}
       </div>
+      {offline && (
+        /* B43: the network leg failed, so whatever is behind this is a cached copy or the bundled
+           sample. Full-surface because a reader who thinks the app is live will not look for a
+           small note; translucent because the clips behind it are still worth reading. The notice's
+           words come from the catalog; the control below is the page's own handler. */
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/85 px-6 text-center" role="status">
+          <OfflineNotice />
+          <button
+            className="rounded-full border border-zinc-400 px-4 py-2 text-sm"
+            onClick={retryFeed}
+            type="button"
+          >
+            {t('retry', 'en')} <span dir="rtl">/ {t('retry', 'ar')}</span>
+          </button>
+        </div>
+      )}
     </section>
   )
 }

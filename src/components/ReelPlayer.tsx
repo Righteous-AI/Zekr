@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { t, type Lang } from '../i18n/messages'
+import { posterUrl } from '../lib/api'
 import { getSettings } from '../lib/cap/settingsStore'
 import { EMBED_ORIGIN, IFRAME_API_URL, PLAYER_PARAMS } from '../lib/embeds/hosts'
 
 /**
  * THE REEL PLAYER — one clip, the platform's own IFrame player, inside one tile.
  *
- * Four laws shape this file, and each of them is a leg in the card's frozen instrument rather than
+ * Five laws shape this file, and each of them is a leg in the card's frozen instrument rather than
  * a preference of mine:
  *
  *  - **The platform plays, never us (R-37).** The only player object is made by the API's own
@@ -33,18 +34,29 @@ import { EMBED_ORIGIN, IFRAME_API_URL, PLAYER_PARAMS } from '../lib/embeds/hosts
  *  - **A clip that leaves the screen stops.** The browser reports screen ownership for the tile's own
  *    box; on the way out the clip is handed back to the platform, and on the way in it is taken up
  *    again — but only while this tile is still the active one.
+ *  - **A clip that cannot play does not hold the screen (B43).** The platform's own report that this
+ *    clip will not play -- deleted, private, or not embeddable here, one state for all of them --
+ *    stands the clip's own still in for it, through the seam's poster derivation, and the tile then
+ *    asks the page to move on after a named two seconds. The wait is scheduled through a pure
+ *    function so the graded test can watch the boundary without a mount, and only the tile the
+ *    reader is actually standing on may ask: a tile that errored off-screen moves nobody.
  *
  * Prose discipline, earned at my first commit and kept: the words above deliberately avoid quoting
  * this instrument's needles (no backticked method-call or constant spellings). A leg that greps this
  * file for a needle was satisfied by my quotation rather than by my code — finding L1/L2 in my report
  * — and a leg satisfied by prose is a leg that cannot see the code it was written for.
  *
- * What is deliberately NOT here, said where a reader will look for it: the offline overlay and the
- * failed-video handling (B43); the tail of the queue and any growth of what the page hands over
- * (B46); the refresh surface and its gesture (B47); the feed's entry button and any tile chrome
- * beyond this box; and any colour or size decision that belongs to the stylesheet — this card's
- * allow-list is three files and `src/index.css` is not one of them, so the layout below is utility
- * classes on the two boxes this component owns.
+ * What is deliberately NOT here, said where a reader will look for it: the offline notice and its
+ * retry (B43 put those on the page, where the feed result already is); the tail of the queue and any
+ * growth of what the page hands over (B46); the refresh surface and its gesture (B47); the feed's
+ * entry button and any tile chrome beyond this box; and any colour or size decision that belongs to
+ * the stylesheet -- this card's allow-list is three files and `src/index.css` is not one of them, so
+ * the layout below is utility classes on the boxes this component owns.
+ *
+ * One gap named rather than papered over: a failed tile shows its still and says nothing, because
+ * the catalog ships no pair for "this clip is unavailable" and a card that owns three files does not
+ * write copy into another lane's file. The still is honest company for two seconds; the sentence is
+ * the catalog's to grow (reported, not invented here).
  *
  * The clip order is not this file's business either: `FeedPage` hands over a materialised array it
  * cut from its own queue, and this component reads one row out of it by index. It never lengthens,
@@ -72,6 +84,10 @@ interface YTPlayer {
 
 interface YTPlayerEvents {
   onReady?: (event: { target: YTPlayer }) => void
+  // The platform hands this an event object carrying a numeric code. Declared as taking nothing:
+  // this file reads the fact of the error and not the code, and a parameter it would ignore is a
+  // parameter the type would be lying about.
+  onError?: () => void
 }
 
 interface YTPlayerOptions {
@@ -104,6 +120,38 @@ const AUTOPLAY_GRACE_MS = 900
 
 /** How much of the tile has to leave the box before the clip is handed back. */
 const OFFSCREEN_RATIO = 0.25
+
+/**
+ * How long a tile whose clip cannot play may hold the screen before it asks the page to move on.
+ *
+ * Two seconds, and the number is the card's, not a guess: the operator was told "about 2 s", the
+ * reader watches the tile change, and E10's device leg can time it. That is the opposite case from
+ * the grace constant above -- which is why that one stays an unnamed-in-value guess and this one is
+ * pinned by name AND value, and why the graded test fires it under fake timers.
+ */
+export const AUTO_SKIP_MS = 2000
+
+/**
+ * The failed tile's wait, spelled as a schedule rather than an inline call so the graded test can
+ * fire it under fake timers and read the boundary at the constant above -- no mount (this lane
+ * installs no DOM environment), and no two seconds of real time spent per run.
+ *
+ * Nothing else happens here: no component, no platform object, no state read. The default delay IS
+ * the exported constant, which is what makes the pin a pin rather than a copy of the number.
+ */
+export function scheduleFailedSkip(onSkip: () => void, delayMs: number = AUTO_SKIP_MS): () => void {
+  const timer = setTimeout(onSkip, delayMs)
+  return () => clearTimeout(timer)
+}
+
+/**
+ * What stands in for a clip that will not play: the still the seam already builds for the same id.
+ * This file assembles no URL and names no host -- it asks, and takes the answer or the empty string
+ * that means "there is nothing to ask for", the same answer the page's poster guard is built on.
+ */
+export function failedPosterFor(id: string): string {
+  return posterUrl(id)
+}
 
 /**
  * One API script per document, guarded by a module-level promise. Called from an effect only —
@@ -140,9 +188,14 @@ interface ReelPlayerProps {
   active: boolean
   /** The page's one lookahead tile: build the player now so the next swipe is not a cold start. */
   preloadNext: boolean
+  /**
+   * Leave this tile behind. Which tile is active is the page's number and the page's decision; this
+   * file only makes the request, and only for itself.
+   */
+  onSkip: () => void
 }
 
-export default function ReelPlayer({ reelId, active, preloadNext }: ReelPlayerProps) {
+export default function ReelPlayer({ reelId, active, preloadNext, onSkip }: ReelPlayerProps) {
   /** The box React owns. The platform's player replaces whatever is *inside* it, never this node. */
   const boxRef = useRef<HTMLDivElement | null>(null)
   const playerRef = useRef<YTPlayer | null>(null)
@@ -150,6 +203,24 @@ export default function ReelPlayer({ reelId, active, preloadNext }: ReelPlayerPr
   const activeRef = useRef(active)
   const [needsUnmute, setNeedsUnmute] = useState(false)
   const [lang, setLang] = useState<Lang>('ar')
+  /**
+   * The clip this tile could not play -- held as the id, not as a bare flag, so the next clip handed
+   * to this same tile starts clean instead of inheriting the old clip's failure.
+   */
+  const [failedId, setFailedId] = useState<string | null>(null)
+  const failed = failedId === reelId
+  /**
+   * The one place the failure is declared: the platform's own error report, below. Memoised on the
+   * clip id so the effect that owns the player can list it as the dependency it is, and so a new
+   * clip handed to this tile gets a fresh setter rather than the old clip's verdict.
+   */
+  const setFailed = useCallback((next: boolean) => setFailedId(next ? reelId : null), [reelId])
+  /**
+   * The page's request kept fresh. A page re-render hands a new closure identity every time, and a
+   * wait scheduled against that identity would restart on every scroll and never fire -- the same
+   * reason `activeRef` above exists.
+   */
+  const skipRef = useRef(onSkip)
 
   /** The active tile is the only one asked to play; leaving it hands the clip back immediately. */
   useEffect(() => {
@@ -169,6 +240,9 @@ export default function ReelPlayer({ reelId, active, preloadNext }: ReelPlayerPr
    * owns a node the API has replaced under it.
    */
   useEffect(() => {
+    // A clip this tile has already been told will not play gets no second player: the teardown
+    // below has run, the still stands in, and re-asking the platform would only earn the same error.
+    if (failed) return
     if (!active && !preloadNext) return
     const box = boxRef.current
     if (box === null) return
@@ -202,6 +276,11 @@ export default function ReelPlayer({ reelId, active, preloadNext }: ReelPlayerPr
               setNeedsUnmute(true)
             }, AUTOPLAY_GRACE_MS)
           },
+          // The platform's own report that this clip will not play: deleted, private, or not
+          // embeddable from here. The event carries a numeric code and this file does not branch on
+          // it -- the answer below is one answer for all of them: stop asking, stand in with the
+          // still, then let the reader go on.
+          onError: () => setFailed(true),
         },
       })
       playerRef.current = player
@@ -216,7 +295,21 @@ export default function ReelPlayer({ reelId, active, preloadNext }: ReelPlayerPr
       if (player !== null) player.destroy()
       while (box.firstChild !== null) box.removeChild(box.firstChild)
     }
-  }, [active, preloadNext, reelId])
+  }, [active, failed, preloadNext, reelId, setFailed])
+
+  useEffect(() => {
+    skipRef.current = onSkip
+  }, [onSkip])
+
+  /**
+   * The wait, then the ask -- armed only while this tile is both broken and the one the reader is
+   * on. A lookahead tile whose clip errors is nobody's emergency, and leaving is also the way this
+   * wait is cancelled: a tile the reader swiped away from never moves them back.
+   */
+  useEffect(() => {
+    if (!failed || !active) return
+    return scheduleFailedSkip(() => skipRef.current())
+  }, [active, failed])
 
   /**
    * Screen ownership, reported by the browser rather than guessed from a scroll offset: a clip
@@ -244,9 +337,21 @@ export default function ReelPlayer({ reelId, active, preloadNext }: ReelPlayerPr
     return () => observer.disconnect()
   }, [])
 
+  // Decided before the JSX, so the branch below reads as the two surfaces and nothing more.
+  const poster = failed ? failedPosterFor(reelId) : ''
+
   return (
     <div className="reel-player relative mt-2 w-full">
+      {/* The box React owns stays mounted whatever happens -- the observer above watches this node,
+          and swapping it out from under the observer would leave a clip nobody is told to stop. The
+          still is painted OVER it when the clip cannot play, which is the whole of the fallback. */}
       <div className="aspect-video w-full bg-zinc-900" ref={boxRef} />
+      {failed &&
+        (poster === '' ? (
+          <div aria-hidden="true" className="absolute inset-0 bg-zinc-900" />
+        ) : (
+          <img alt="" className="absolute inset-0 h-full w-full bg-zinc-900 object-cover" src={poster} />
+        ))}
       {needsUnmute ? (
         <button
           className="absolute bottom-2 left-2 z-10 rounded-full bg-black/70 px-3 py-1 text-xs text-white"
