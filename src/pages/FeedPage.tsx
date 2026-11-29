@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState, type UIEvent } from 'react'
-import { buildQueue, loadFeed, posterUrl, usesChannelFirst, type FeedResult } from '../lib/api'
+import { loadFeed, posterUrl, usesChannelFirst, type FeedResult } from '../lib/api'
+import { createQueuePlanner, withinTail } from '../lib/queueFeed'
 import { t, type MessageKey } from '../i18n/messages'
 import ReelPlayer from '../components/ReelPlayer'
+import type { Reel } from '../types/reel'
 
 /**
  * Temporary render of whatever the ladder produced.
@@ -25,7 +27,11 @@ function Label({ k }: { k: MessageKey }) {
   )
 }
 
-/** The list screen renders this many clips; the reader swipes through them one tile at a time. */
+/**
+ * The INITIAL window only (B46): how much of the tail exists on first paint. `PAGE` no longer caps
+ * the screen -- the materialised array grows past it as the reader swipes, which is the tail
+ * planner's law in `src/lib/queueFeed.ts`, not a limit set here.
+ */
 const PAGE = 40
 
 /**
@@ -150,10 +156,39 @@ export default function FeedPage() {
     }
   }, [reloadToken])
 
-  const queue = useMemo(() => {
-    if (result?.feed == null) return []
-    return buildQueue(result.feed.reels, result.feed.channels).slice(0, PAGE)
+  /**
+   * The tail planner, rebuilt whenever the ladder hands back a different feed (a retry included).
+   * It owns the growing-tail law and the session memory of what has been on screen; this page only
+   * asks it for rows and never orders them itself.
+   */
+  const planner = useMemo(() => {
+    if (result?.feed == null) return null
+    return createQueuePlanner(result.feed.reels, result.feed.channels)
   }, [result])
+
+  /**
+   * The materialised tail: the initial window plus every batch the tail law has appended since.
+   * The array lives here, in the page that renders it; the planner only decides what to append.
+   */
+  const [queue, setQueue] = useState<Reel[]>([])
+
+  // A different feed restarts the materialised array: the old tail belonged to the old rows.
+  useEffect(() => {
+    setQueue(planner === null ? [] : planner.firstWindow(PAGE))
+  }, [planner])
+
+  /**
+   * B46's tail law, fired from the two places the cursor moves. The page ASKS the predicate and
+   * appends whatever the planner hands back -- one batch per crossing, because the planner refuses
+   * a second append for a crossing it has already paid for. Nothing on this page balances, sorts
+   * or shuffles a row: the picker lives in `src/lib/api.ts` and this page holds no call to it.
+   */
+  const growIfNeeded = (index: number) => {
+    if (planner === null || !withinTail(queue.length, index)) return
+    const extra = planner.extend(queue, index)
+    if (extra.length === 0) return
+    setQueue(queue.concat(extra))
+  }
 
   /**
    * Which tile is on screen, read from the scroller rather than guessed. The tiles are uniform and
@@ -167,7 +202,9 @@ export default function FeedPage() {
     const step = scroller.firstElementChild?.clientHeight ?? 0
     if (step <= 0) return
     const index = Math.min(Math.max(Math.round(scroller.scrollTop / step), 0), Math.max(queue.length - 1, 0))
-    if (index !== activeIndex) setActiveIndex(index)
+    if (index === activeIndex) return
+    setActiveIndex(index)
+    growIfNeeded(index)
   }
 
   /**
@@ -185,9 +222,12 @@ export default function FeedPage() {
    * that errored off-screen, or one whose reader has already swiped away, moves nobody.
    */
   const advancePast = (index: number) => {
-    setActiveIndex((current) =>
-      current === index ? Math.min(index + 1, Math.max(queue.length - 1, 0)) : current,
-    )
+    const next = Math.min(index + 1, Math.max(queue.length - 1, 0))
+    setActiveIndex((current) => (current === index ? next : current))
+    // Asking the tail for a batch is a request, not a claim: if the reader has already swiped off
+    // this tile the cursor never lands where this asks, and the planner sees either a cursor that
+    // is nowhere near the end or a crossing it has already paid for, and appends nothing.
+    if (next !== index) growIfNeeded(next)
   }
 
   const feed = result?.feed ?? null
@@ -226,8 +266,12 @@ export default function FeedPage() {
         {queue.map((reel, index) => {
           // Empty means the id is not a video id, so no poster request is built for it at all.
           const poster = posterUrl(reel.id)
+          // The key carries the position because an endless tail repeats ids: once the feed has
+          // all been shown, the reshuffle puts a clip on screen a second time, and a duplicate key
+          // would let one tile answer for another. Position is stable for an array that only ever
+          // grows at its end.
           return (
-            <article key={reel.id} className="min-h-[70vh] snap-start border-b border-zinc-800 p-3">
+            <article key={`${index}-${reel.id}`} className="min-h-[70vh] snap-start border-b border-zinc-800 p-3">
               {/* The poster stays the tile's still surface: the guard owns the page's one `img`, and
                   it is what a reader sees before a player exists at all. The player mounts BESIDE it,
                   built only for the active tile and for the single tile this page looks ahead to --
