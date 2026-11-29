@@ -95,7 +95,7 @@ function isAllowedHost(host: string): boolean {
  *  the embed dir owns the playback hosts, the seam owns the feed host and the poster host. */
 function allowedLocationsFor(host: string): Array<'embeds' | 'seam'> {
   if (host === FEED_HOST) return ['seam']
-  if (host === POSTER_HOST) return ['seam', 'embeds']
+  if (host === POSTER_HOST) return ['embeds']
   return ['embeds']
 }
 
@@ -363,7 +363,7 @@ describe('network fence', () => {
     expect(scanCodeText(yt, SEAM_FILE, false, true).length).toBe(1)
 
     const poster = "const p = 'https://i.ytimg.com/vi/example/hqdefault.jpg'"
-    expect(scanCodeText(poster, SEAM_FILE, false, true)).toEqual([])
+    expect(scanCodeText(poster, SEAM_FILE, false, true).length).toBe(1)
     expect(scanCodeText(poster, join('src', 'pages', 'Feed.tsx'), false, false).length).toBe(1)
 
     expect(scanCodeText("const h = 'https://hackertube.org'", 'attribution.ts', true).length).toBe(1)
