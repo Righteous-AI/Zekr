@@ -47,6 +47,38 @@ export function PosterSlot({ poster }: { poster: string }) {
   )
 }
 
+/**
+ * The header's first line: how many clips, and which ladder rung they came from.
+ *
+ * E5 (the badge fix). The line this component replaces assembled the badge with a string template,
+ * and interpolating a React element into a template literal calls its `toString()`: the header on a
+ * real screen printed the count, the separator, and the literal text `[object Object]` in place of
+ * the label (`cl-zekr`'s E4 device FAIL, `auditor/VERDICT.md`). The count survived; the badge is the
+ * app's only in-app statement of the rung the reader is on, and it had none.
+ *
+ * So the count, the ` · ` separator (U+00B7, the same codepoint the old line used) and the label are
+ * JSX **children** here, which is the only position a component can render from. `src/` is swept for
+ * the old shape by a leg in `auditor/PLAN.md` "### Step E5", and that sweep reads comments too, so
+ * this comment does not reproduce the defective form.
+ *
+ * Props in, nothing else read: no state, no `window`, no effect. `tests/feed-badge.test.tsx` renders
+ * it with `renderToStaticMarkup`, the same server renderer `tests/feed-page.test.tsx` uses; effects
+ * and live text stay D-14/B31's ground.
+ */
+export function SourceLine({
+  count,
+  sourceKey,
+}: {
+  count: number
+  sourceKey: MessageKey | null
+}) {
+  return (
+    <>
+      {count} · {sourceKey === null ? null : <Label k={sourceKey} />}
+    </>
+  )
+}
+
 export default function FeedPage() {
   const [result, setResult] = useState<FeedResult | null>(null)
 
@@ -75,7 +107,7 @@ export default function FeedPage() {
     <section className="flex h-dvh w-full flex-col bg-black text-white">
       <header className="shrink-0 px-3 py-2 text-xs leading-relaxed opacity-80">
         <div>
-          {result === null ? <Label k="loading" /> : `${feed?.count ?? 0} · ${sourceKey ? <Label k={sourceKey} /> : ''}`}
+          {result === null ? <Label k="loading" /> : <SourceLine count={feed?.count ?? 0} sourceKey={sourceKey} />}
         </div>
         {feed !== null && (
           <div className="opacity-70">
