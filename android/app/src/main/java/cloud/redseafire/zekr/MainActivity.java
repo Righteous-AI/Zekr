@@ -2,6 +2,7 @@ package cloud.redseafire.zekr;
 
 import android.os.Bundle;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -39,6 +40,29 @@ public class MainActivity extends BridgeActivity {
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
 
         hideSystemBars();
+
+        // Back: ask the page first. On the settings screen the page answers true and returns to the
+        // reels screen; otherwise the callback steps aside and the bridge's own back handling runs.
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (getBridge() == null || getBridge().getWebView() == null) {
+                    passBackToDefault();
+                    return;
+                }
+                getBridge().getWebView().evaluateJavascript(
+                        "(function(){return !!(window.__zekrBack && window.__zekrBack());})()",
+                        value -> {
+                            if (!"true".equals(value)) passBackToDefault();
+                        });
+            }
+
+            private void passBackToDefault() {
+                setEnabled(false);
+                getOnBackPressedDispatcher().onBackPressed();
+                setEnabled(true);
+            }
+        });
     }
 
     @Override
