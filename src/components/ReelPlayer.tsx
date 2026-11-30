@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { t, type Lang } from '../i18n/messages'
 import { posterUrl } from '../lib/api'
 import { getSettings, type Resolution } from '../lib/cap/settingsStore'
+import { applyCaptions } from '../lib/captions'
 import { EMBED_ORIGIN, IFRAME_API_URL, PLAYER_PARAMS } from '../lib/embeds/hosts'
 
 /**
@@ -89,6 +90,8 @@ interface YTPlayer {
   setPlaybackQualityRange?: (min: string, max?: string) => void
   loadModule?: (name: string) => void
   unloadModule?: (name: string) => void
+  getOption?: (module: string, option: string) => unknown
+  setOption?: (module: string, option: string, value: unknown) => void
 }
 
 interface YTPlayerEvents {
@@ -103,6 +106,8 @@ interface YTPlayerEvents {
    * player, because the end of a clip is a request and not an act.
    */
   onStateChange?: (event: { data: number }) => void
+  /** Fires when a module such as captions becomes available; the caption choice is re-applied here. */
+  onApiChange?: () => void
 }
 
 interface YTPlayerOptions {
@@ -243,17 +248,8 @@ export function failedPosterFor(id: string): string {
  * second surface that asks for the same script is not stranded by the first.
  */
 /** Best effort and never fatal: a player that lacks these members, or throws, is left as it is. */
-function applyCaptionsAndQuality(player: YTPlayer, captions: boolean, resolution: Resolution): void {
-  try {
-    if (captions) {
-      player.loadModule?.('captions')
-    } else {
-      player.unloadModule?.('captions')
-      player.unloadModule?.('cc')
-    }
-  } catch {
-    // ignored
-  }
+function applyCaptionsAndQuality(player: YTPlayer, captions: boolean, resolution: Resolution, lang: 'ar' | 'en'): boolean {
+  const done = applyCaptions(player, captions, lang)
   try {
     if (resolution !== 'auto') {
       const name = QUALITY_NAMES[resolution]
@@ -263,6 +259,7 @@ function applyCaptionsAndQuality(player: YTPlayer, captions: boolean, resolution
   } catch {
     // ignored
   }
+  return done
 }
 
 let apiScript: Promise<YTNamespace> | null = null
@@ -399,6 +396,11 @@ export default function ReelPlayer({ reelId, active, permission, preloadNext, on
     // The holder carries the chosen-resolution size and the scale-up; the platform replaces `mount`
     // with its frame, which the box CSS pins to 100% of this holder.
     const holder = document.createElement('div')
+    const appLang: 'ar' | 'en' = settings.language === 'en' ? 'en' : 'ar'
+    let captionTimers: number[] = []
+    const reapplyCaptions = (player: YTPlayer) => {
+      applyCaptionsAndQuality(player, settings.captions, settings.resolution, appLang)
+    }
     const frame = frameSizeFor(settings.resolution, box.clientWidth, box.clientHeight)
     holder.style.position = 'absolute'
     holder.style.left = '0'
@@ -429,13 +431,15 @@ export default function ReelPlayer({ reelId, active, permission, preloadNext, on
           ...PLAYER_PARAMS,
           origin: window.location.origin,
           cc_load_policy: settings.captions ? 1 : 0,
+          cc_lang_pref: appLang,
+          hl: appLang,
           ...(settings.resolution === 'auto' ? {} : { vq: QUALITY_NAMES[settings.resolution] }),
         },
         events: {
           onReady: () => {
             if (cancelled) return
             readyRef.current = true
-            applyCaptionsAndQuality(player, settings.captions, settings.resolution)
+            reapplyCaptions(player)
             if (!settings.autoplay) return
             // The ready door asks the word before anything inside it sounds: a tile that is only
             // warm (the lookahead tile) stays ready and silent, and the permission effect above
@@ -443,8 +447,24 @@ export default function ReelPlayer({ reelId, active, permission, preloadNext, on
             if (permissionRef.current !== 'play') return
             startPlaying(player, settings.sound)
           },
+          onApiChange: () => {
+            if (!cancelled) reapplyCaptions(player)
+          },
           onStateChange: (event) => {
-            if (event.data === STATE_PLAYING) setStarted(true)
+            if (event.data === STATE_PLAYING) {
+              setStarted(true)
+              if (!cancelled) {
+                // The captions module usually exists only once the clip is playing: apply the
+                // choice now and again shortly after, because the track list can arrive late.
+                reapplyCaptions(player)
+                captionTimers.forEach((id) => window.clearTimeout(id))
+                captionTimers = [600, 1800].map((ms) =>
+                  window.setTimeout(() => {
+                    if (!cancelled) reapplyCaptions(player)
+                  }, ms),
+                )
+              }
+            }
             setPlaying(event.data === STATE_PLAYING || event.data === STATE_BUFFERING)
             if (event.data === STATE_ENDED) endedRef.current()
           },
@@ -477,6 +497,7 @@ export default function ReelPlayer({ reelId, active, permission, preloadNext, on
 
     return () => {
       cancelled = true
+      captionTimers.forEach((id) => window.clearTimeout(id))
       window.clearTimeout(graceRef.current)
       const player = playerRef.current
       playerRef.current = null

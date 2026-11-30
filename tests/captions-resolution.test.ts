@@ -24,8 +24,8 @@ describe('captions and resolution', () => {
 
   it('the player sends cc_load_policy from the setting, and best-effort quality calls', () => {
     expect(player).toContain('cc_load_policy: settings.captions ? 1 : 0')
-    expect(player).toContain("loadModule?.('captions')")
-    expect(player).toContain("unloadModule?.('captions')")
+    expect(player).toContain('applyCaptions(')
+    expect(player).toContain('onApiChange')
     expect(player).toContain('setPlaybackQualityRange?.')
     expect(player).toContain('vq: QUALITY_NAMES[settings.resolution]')
   })
