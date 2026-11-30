@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type UIEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type TouchEvent, type UIEvent } from 'react'
 import { loadFeed, posterUrl, usesChannelFirst, type FeedResult } from '../lib/api'
 import { createQueuePlanner, withinTail } from '../lib/queueFeed'
 import { t, type MessageKey } from '../i18n/messages'
@@ -39,6 +39,23 @@ const PAGE = 40
  * further than that does. Widening it is B46's law about the tail, not a knob to turn here.
  */
 const LOOKAHEAD = 1
+
+/**
+ * The gesture threshold, in CSS pixels of downward travel on the scroller: how far a finger must
+ * move from where it landed before this page calls the drag a pull-to-refresh. Named because that
+ * number is a decision the product made, not a value to sprinkle through a handler.
+ */
+const SWIPE_DOWN_PX = 120
+
+/**
+ * The gesture's whole decision, exported so it can be graded without a mount -- the `isOffline`
+ * shape this page already uses for the other signal it reads. A downward drag counts as a refresh
+ * request on the FIRST tile and on no other tile; an upward drag never counts anywhere. Nothing in
+ * this decision pages a tile, decrements an index, or navigates: a swipe down is not a page back.
+ */
+export function isRefreshSwipe(activeIndex: number, dyPx: number): boolean {
+  return activeIndex === 0 && dyPx >= SWIPE_DOWN_PX
+}
 
 /**
  * The first word of the line the seam writes when the network leg of the ladder came back failed
@@ -143,6 +160,10 @@ export default function FeedPage() {
    * cancellation bugs, and the card's law is that retry re-runs the shipped path and nothing else.
    */
   const [reloadToken, setReloadToken] = useState(0)
+  /** Bumping this rebuilds the planner: the lever of the one refresh path, and nothing else's. */
+  const [sessionToken, setSessionToken] = useState(0)
+  /** True between a refresh being asked for and reel 0 being painted again. */
+  const [refreshing, setRefreshing] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -157,14 +178,16 @@ export default function FeedPage() {
   }, [reloadToken])
 
   /**
-   * The tail planner, rebuilt whenever the ladder hands back a different feed (a retry included).
-   * It owns the growing-tail law and the session memory of what has been on screen; this page only
-   * asks it for rows and never orders them itself.
+   * The tail planner, rebuilt whenever the ladder hands back a different feed (a retry included)
+   * AND whenever the session token moves, which is what a refresh does. It owns the growing-tail
+   * law and the session memory of what has been on screen; this page only asks it for rows and
+   * never orders them itself. The restart is THIS rebuild: a fresh planner is a fresh empty shown
+   * memory, so the reset needs no edit to the tail module and no second builder.
    */
   const planner = useMemo(() => {
     if (result?.feed == null) return null
     return createQueuePlanner(result.feed.reels, result.feed.channels)
-  }, [result])
+  }, [result, sessionToken])
 
   /**
    * The materialised tail: the initial window plus every batch the tail law has appended since.
@@ -172,9 +195,13 @@ export default function FeedPage() {
    */
   const [queue, setQueue] = useState<Reel[]>([])
 
-  // A different feed restarts the materialised array: the old tail belonged to the old rows.
+  // A different feed -- or a refresh, which hands back a new planner -- restarts the materialised
+  // array from its initial window, and the shown memory that died with the old planner is not
+  // carried into it. This is the only place the array is ever set, so it is also the only place the
+  // loading mark is allowed to go away again: reel 0 has content the moment this runs.
   useEffect(() => {
     setQueue(planner === null ? [] : planner.firstWindow(PAGE))
+    setRefreshing(false)
   }, [planner])
 
   /**
@@ -214,6 +241,43 @@ export default function FeedPage() {
    */
   const retryFeed = () => {
     setReloadToken((token) => token + 1)
+  }
+
+  /**
+   * The one refresh path (B47). A refresh is a session restart, not a second feed: the planner is
+   * rebuilt (and a rebuilt planner is a planner whose shown memory is empty -- the reset lives in
+   * the rebuild), the materialised array rematerialises from its initial window in the effect that
+   * owns it, and the cursor jumps back to reel 0. It is fired by exactly two triggers: the control
+   * rendered under the offline overlay below, and the first-tile gesture this file's touch pair
+   * recognises. Nothing is fetched here -- the card's law is that a refresh is a local re-plan over
+   * the rows the ladder already loaded, and the offline path stays B43's.
+   */
+  const refreshFeed = () => {
+    if (planner === null) return
+    setRefreshing(true)
+    setSessionToken((token) => token + 1)
+    setActiveIndex(0)
+  }
+
+  /**
+   * The second trigger, and why it is a touch pair rather than a scroll report: at the top of the
+   * first tile there is nothing above it to scroll into, so the scroller never answers for a drag
+   * that starts there. The page measures the drag and asks the exported decision about it. A drag
+   * that is not a refresh is left exactly where it was: no tile is paged, nothing is decremented,
+   * and no route is taken.
+   */
+  const touchStartY = useRef<number | null>(null)
+
+  const onTouchStart = (event: TouchEvent<HTMLDivElement>) => {
+    touchStartY.current = event.touches[0]?.clientY ?? null
+  }
+
+  const onTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
+    const startY = touchStartY.current
+    touchStartY.current = null
+    if (startY === null) return
+    const dy = (event.changedTouches[0]?.clientY ?? startY) - startY
+    if (isRefreshSwipe(activeIndex, dy)) refreshFeed()
   }
 
   /**
@@ -262,7 +326,12 @@ export default function FeedPage() {
           </p>
         </div>
       )}
-      <div className="min-h-0 flex-1 overflow-y-auto snap-y snap-mandatory" onScroll={onScroll}>
+      <div
+        className="min-h-0 flex-1 overflow-y-auto snap-y snap-mandatory"
+        onScroll={onScroll}
+        onTouchEnd={onTouchEnd}
+        onTouchStart={onTouchStart}
+      >
         {queue.map((reel, index) => {
           // Empty means the id is not a video id, so no poster request is built for it at all.
           const poster = posterUrl(reel.id)
@@ -303,6 +372,30 @@ export default function FeedPage() {
           >
             {t('retry', 'en')} <span dir="rtl">/ {t('retry', 'ar')}</span>
           </button>
+        </div>
+      )}
+      {/* B47: the refresh control, and the in-flight mark beside it. Both sit AFTER the offline
+          overlay in this file on purpose -- the protected `tests/reel-states.test.tsx` reads the
+          page's FIRST button literal as the retry control, so a second control that queues ahead of
+          it would silently change what that leg reads. Positioned top-right for the thumb, which is
+          presentation; the file order is the part with a leg on it. */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex justify-end px-3 py-2">
+        <button
+          className="pointer-events-auto rounded-full border border-zinc-400 bg-black/60 px-3 py-1 text-xs disabled:opacity-40"
+          disabled={planner === null || refreshing}
+          onClick={refreshFeed}
+          type="button"
+        >
+          <Label k="refresh" />
+        </button>
+      </div>
+      {refreshing && (
+        <div
+          aria-hidden="true"
+          className="refresh-loading pointer-events-none absolute inset-x-0 top-14 z-30 flex justify-center"
+          data-testid="refresh-loading"
+        >
+          <span className="block h-6 w-6 animate-spin rounded-full border-2 border-white/25 border-t-white" />
         </div>
       )}
     </section>
