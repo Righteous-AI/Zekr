@@ -263,7 +263,7 @@ export default function SettingsPage({ channels: passedChannels = NO_CHANNELS }:
               updateSettings({ channelPick: event.target.value === '' ? null : event.target.value })
             }
           >
-            <option value="">{t('channel', lang)}</option>
+            <option value="">{t('allChannels', lang)}</option>
             {options.map((channel) => (
               <option value={channel.id} key={channel.id}>
                 {channel.name ?? channel.id}

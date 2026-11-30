@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type TouchEvent, type UIEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { loadFeed, usesChannelFirst, type FeedResult } from '../lib/api'
-import { createQueuePlanner, withinTail } from '../lib/queueFeed'
+import { applyChannelPick, createQueuePlanner, withinTail } from '../lib/queueFeed'
+import { getSettings } from '../lib/cap/settingsStore'
 import { t, type MessageKey } from '../i18n/messages'
 import ReelPlayer, { playbackPermissionFor } from '../components/ReelPlayer'
 import type { Reel } from '../types/reel'
@@ -245,7 +246,10 @@ export default function FeedPage() {
    */
   const planner = useMemo(() => {
     if (result?.feed == null) return null
-    return createQueuePlanner(result.feed.reels, result.feed.channels)
+    // The pinned channel is read fresh each time the planner is built (mount, retry, refresh), so the
+    // pick made on the settings screen is what the queue, the endless batches and a refresh draw from.
+    const scoped = applyChannelPick(result.feed.reels, result.feed.channels, getSettings().channelPick)
+    return createQueuePlanner(scoped.rows, scoped.channels)
   }, [result, sessionToken])
 
   /**

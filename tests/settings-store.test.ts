@@ -35,7 +35,7 @@ const STORE_FILE = join('src', 'lib', 'cap', 'settingsStore.ts')
 const SRC_DIR = 'src'
 const CODE_EXT = ['.ts', '.tsx', '.js', '.jsx']
 
-const LAW: Settings = { autoplay: true, sound: true, theme: 'system', language: 'ar', channelPick: null }
+const LAW: Settings = { autoplay: true, sound: true, theme: 'system', language: 'ar', channelPick: null, resolution: '360', captions: false }
 
 /** Every `src/` source file, normalised — the same walk the fence uses, so both pins sweep alike. */
 function codeFiles(): string[] {
@@ -153,7 +153,7 @@ describe('settings store: a hostile record', () => {
     seed('{"autoplay":"yes","sound":1,"theme":"neon","language":"klingon","channelPick":42,"future":{"a":1}}')
     const guarded = getSettings()
     expect(guarded).toEqual(LAW)
-    expect(Object.keys(guarded).sort()).toEqual(['autoplay', 'channelPick', 'language', 'sound', 'theme'])
+    expect(Object.keys(guarded).sort()).toEqual(['autoplay', 'captions', 'channelPick', 'language', 'resolution', 'sound', 'theme'])
     // A partial record keeps every part it can use.
     seed('{"sound":false,"theme":"dark"}')
     expect(getSettings()).toEqual({ ...LAW, sound: false, theme: 'dark' })
@@ -179,7 +179,7 @@ describe('settings store: the write path', () => {
     expect(setTheme('light').theme).toBe('light')
     expect(setAutoplay(true).autoplay).toBe(true)
     expect(setLanguage('en').language).toBe('en')
-    expect(getSettings()).toEqual({ autoplay: true, sound: false, theme: 'light', language: 'en', channelPick: null })
+    expect(getSettings()).toEqual({ autoplay: true, sound: false, theme: 'light', language: 'en', channelPick: null, resolution: '360', captions: false })
     // `null` means every channel, so un-pinning is a change and not an ignored patch.
     expect(setChannelPick('UCzPBBUB3SQlDx7EO00YawkQ').channelPick).toBe('UCzPBBUB3SQlDx7EO00YawkQ')
     expect(getSettings().channelPick).toBe('UCzPBBUB3SQlDx7EO00YawkQ')

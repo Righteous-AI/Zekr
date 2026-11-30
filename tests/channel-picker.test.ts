@@ -150,7 +150,7 @@ describe('the channel picker: fed by the feed door, edited through the store doo
     // The placeholder is FIRST, and `''` is its value: every channel, B39's law literal.
     expect(found[0].value, 'the placeholder keeps the empty value').toBe('')
     expect(found[0].label, 'the placeholder is the shipped `channel` word, byte for byte').toBe(
-      MESSAGES.channel.en,
+      MESSAGES.allChannels.en,
     )
 
     // Order is the payload's order: the mapper invents no sort, so a reordered picker is a change.
@@ -241,11 +241,11 @@ describe('the channel picker: fed by the feed door, edited through the store doo
     expect(
       options(englishHtml)[0].label,
       'and the placeholder there is the catalog EN half — the pair ships, nothing is retyped',
-    ).toBe(MESSAGES.channel.en)
+    ).toBe(MESSAGES.allChannels.en)
     expect(
       arabic[0].label,
       'the placeholder label is the catalog AR half, byte for byte — retyped nowhere in the screen',
-    ).toBe(MESSAGES.channel.ar)
+    ).toBe(MESSAGES.allChannels.ar)
     expect(
       arabic.map((option) => option.value),
       'option VALUES are ids, so the two languages carry identical values',
@@ -300,7 +300,7 @@ describe('the channel picker: fed by the feed door, edited through the store doo
     ).toEqual([])
 
     // One writer, HERE: no other surface in the app edits the pin.
-    const writers = ['../src/pages/FeedPage.tsx', '../src/components/ReelPlayer.tsx', '../src/routes.tsx'].filter(
+    const writers = ['../src/components/ReelPlayer.tsx', '../src/routes.tsx'].filter(
       (rel) => read(rel).includes('channelPick'),
     )
     expect(writers, 'no second surface edits the picker setting: HERE-only, per the card').toEqual([])
@@ -377,8 +377,9 @@ describe('the channel picker: fed by the feed door, edited through the store doo
     )
     expect(pageSource, 'no origin literal anywhere in the screen').not.toContain('://')
 
-    // HERE-only, the census leg 18 runs: the picker stays out of the feed screens.
-    expect(feedSource.includes('channelPick'), 'the feed screen does not speak the pin').toBe(false)
+    // Changed with the channel-filter fix: the feed screen now READS the pin (it never writes it).
+    expect(feedSource, 'the feed reads the pin through the store').toContain('getSettings().channelPick')
+    expect(feedSource.includes('updateSettings'), 'the feed never writes the pin').toBe(false)
     expect(feedSource.match(/<select/g) ?? [], 'no select in the feed: the picker lives HERE only').toHaveLength(0)
   })
 })

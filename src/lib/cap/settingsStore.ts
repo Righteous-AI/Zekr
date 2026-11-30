@@ -34,6 +34,10 @@ const THEMES: readonly Theme[] = ['system', 'light', 'dark']
 /** The languages this build ships a catalog for; anything else falls back. */
 const LANGUAGES = ['ar', 'en']
 
+/** Playback heights the settings screen offers. 'auto' leaves the choice to YouTube. */
+export const RESOLUTIONS = ['auto', '144', '240', '360', '480', '720', '1080'] as const
+export type Resolution = (typeof RESOLUTIONS)[number]
+
 export interface Settings {
   autoplay: boolean
   sound: boolean
@@ -42,6 +46,10 @@ export interface Settings {
   language: string
   /** A pinned channel id, or `null` for every channel. */
   channelPick: string | null
+  /** Requested playback height for every reel. Default '360'. */
+  resolution: Resolution
+  /** Captions on or off for every reel. Default off. */
+  captions: boolean
 }
 
 /** The operator's defaults, spelled once. Consumers get a copy, never this object. */
@@ -51,6 +59,8 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
   language: 'ar',
   channelPick: null,
+  resolution: '360',
+  captions: false,
 }
 
 type Listener = (next: Settings) => void
@@ -61,6 +71,9 @@ const asBool = (value: unknown, fallback: boolean): boolean => (typeof value ===
 
 const asTheme = (value: unknown, fallback: Theme): Theme =>
   THEMES.includes(value as Theme) ? (value as Theme) : fallback
+
+const asResolution = (value: unknown, fallback: Resolution): Resolution =>
+  RESOLUTIONS.includes(value as Resolution) ? (value as Resolution) : fallback
 
 /** Only a language this build can actually render is kept; the rest fall back. */
 const asLanguage = (value: unknown, fallback: string): string => {
@@ -137,6 +150,8 @@ export function getSettings(): Settings {
     theme: asTheme(stored.theme, DEFAULT_SETTINGS.theme),
     language: asLanguage(stored.language, fallbackLanguage()),
     channelPick: asChannelPick(stored.channelPick, DEFAULT_SETTINGS.channelPick),
+    resolution: asResolution(stored.resolution, DEFAULT_SETTINGS.resolution),
+    captions: asBool(stored.captions, DEFAULT_SETTINGS.captions),
   }
 }
 
@@ -153,6 +168,8 @@ export function updateSettings(patch: Partial<Settings>): Settings {
     theme: 'theme' in patch ? asTheme(patch.theme, current.theme) : current.theme,
     language: 'language' in patch ? asLanguage(patch.language, current.language) : current.language,
     channelPick: 'channelPick' in patch ? asChannelPick(patch.channelPick, current.channelPick) : current.channelPick,
+    resolution: 'resolution' in patch ? asResolution(patch.resolution, current.resolution) : current.resolution,
+    captions: 'captions' in patch ? asBool(patch.captions, current.captions) : current.captions,
   }
   writeStored(next)
   for (const listener of [...listeners]) {

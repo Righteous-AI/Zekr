@@ -40,6 +40,10 @@ export const MESSAGES = {
   system: { en: 'System', ar: 'النظام' },
   english: { en: 'English', ar: 'الإنجليزية' },
   arabic: { en: 'Arabic', ar: 'العربية' },
+  resolution: { en: 'Resolution', ar: 'الدقة' },
+  captions: { en: 'Captions', ar: 'الترجمة' },
+  allChannels: { en: 'All channels', ar: 'كل القنوات' },
+  auto: { en: 'Auto', ar: 'تلقائي' },
 } as const
 
 /** Every catalog key. A caller can only ask for one of these, and a typo fails the type. */

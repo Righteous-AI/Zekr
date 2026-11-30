@@ -158,3 +158,21 @@ export function createQueuePlanner(
     },
   }
 }
+
+/**
+ * The channel filter. Given the feed's rows and the pinned channel id (or null for all), returns the
+ * rows and channel table the planner should be built over. The planner draws the first window, every
+ * endless batch and every refresh from exactly what it is handed, so filtering here once covers all
+ * three. A pin that matches no row (a stale id after the feed changed) falls back to every channel
+ * rather than leaving an empty screen.
+ */
+export function applyChannelPick(
+  rows: Reel[],
+  channels: ChannelRow[],
+  pick: string | null,
+): { rows: Reel[]; channels: ChannelRow[] } {
+  if (pick === null) return { rows, channels }
+  const kept = rows.filter((reel) => reel.channelId === pick)
+  if (kept.length === 0) return { rows, channels }
+  return { rows: kept, channels: channels.filter((channel) => channel.channelId === pick) }
+}
