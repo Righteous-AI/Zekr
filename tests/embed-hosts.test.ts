@@ -52,7 +52,7 @@ describe('embeds/hosts: the video-id gate', () => {
 
   it('builds the sanctioned IFrame source for a real id, on the privacy-enhanced host', () => {
     expect(embedSrc(GOOD)).toBe(`${EMBED_ORIGIN}/embed/${GOOD}?${new URLSearchParams(EMBED_PARAMS).toString()}`)
-    expect(embedSrc(GOOD)).toBe('https://www.youtube-nocookie.com/embed/OGPsn1iSSps?rel=0&playsinline=1&controls=1')
+    expect(embedSrc(GOOD)).toBe('https://www.youtube-nocookie.com/embed/OGPsn1iSSps?rel=0&playsinline=1&controls=0&iv_load_policy=3&fs=0&disablekb=1')
     // The privacy-enhanced host is the contract. A plain youtube.com source is a different product.
     expect(embedSrc(GOOD)).not.toMatch(/\/\/(www\.)?youtube\.com/)
     expect(embedSrc(GOOD)).toContain('//www.youtube-nocookie.com')
@@ -60,7 +60,7 @@ describe('embeds/hosts: the video-id gate', () => {
 
   it('carries the parameter set the card names, and nothing Phase C owns', () => {
     const params = new URLSearchParams(embedSrc(GOOD).split('?')[1])
-    expect(Object.fromEntries(params)).toEqual({ rel: '0', playsinline: '1', controls: '1' })
+    expect(Object.fromEntries(params)).toEqual({ rel: '0', playsinline: '1', controls: '0', iv_load_policy: '3', fs: '0', disablekb: '1' })
     // `origin` names this app's own host and `enablejsapi` belongs with the mounting: neither may
     // be spelled in the embed layer. `modestbranding` is retired upstream, so a dead parameter in
     // the one builder is a claim that outlives its author.

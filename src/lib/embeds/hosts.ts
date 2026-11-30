@@ -43,7 +43,10 @@ export const EMBED_ORIGIN = 'https://www.youtube-nocookie.com'
 export const EMBED_PARAMS = {
   rel: '0',
   playsinline: '1',
-  controls: '1',
+  controls: '0',
+  iv_load_policy: '3',
+  fs: '0',
+  disablekb: '1',
 }
 
 /**
