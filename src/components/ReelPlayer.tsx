@@ -88,6 +88,12 @@ interface YTPlayerEvents {
   // this file reads the fact of the error and not the code, and a parameter it would ignore is a
   // parameter the type would be lying about.
   onError?: () => void
+  /**
+   * The platform's own report that a clip changed state. This file reads ONE fact out of it -- the
+   * clip reached its end -- and hands that fact to the page; the handler touches no method of the
+   * player, because the end of a clip is a request and not an act.
+   */
+  onStateChange?: (event: { data: number }) => void
 }
 
 interface YTPlayerOptions {
@@ -134,6 +140,7 @@ export function playbackPermissionFor(index: number, current: number, leaving: n
 }
 
 /** The API's own state numbering, named once so no bare number is compared anywhere below. */
+const STATE_ENDED = 0
 const STATE_PLAYING = 1
 
 /**
@@ -224,10 +231,15 @@ interface ReelPlayerProps {
    * Leave this tile behind. Which tile is active is the page's number and the page's decision; this
    * file only makes the request, and only for itself.
    */
+  /**
+   * This clip reached its end. The same shape as the lever below: this file reports the fact, and
+   * the page decides whether the reader travels and to where.
+   */
+  onEnded: () => void
   onSkip: () => void
 }
 
-export default function ReelPlayer({ reelId, active, permission, preloadNext, onSkip }: ReelPlayerProps) {
+export default function ReelPlayer({ reelId, active, permission, preloadNext, onEnded, onSkip }: ReelPlayerProps) {
   /** The box React owns. The platform's player replaces whatever is *inside* it, never this node. */
   const boxRef = useRef<HTMLDivElement | null>(null)
   const playerRef = useRef<YTPlayer | null>(null)
@@ -255,6 +267,8 @@ export default function ReelPlayer({ reelId, active, permission, preloadNext, on
    * reason `activeRef` above exists.
    */
   const skipRef = useRef(onSkip)
+  /** Kept fresh for the same reason: the state report is subscribed ONCE, when the player is built. */
+  const endedRef = useRef(onEnded)
 
   /**
    * The word, obeyed. The cursor tile that has SETTLED is the only one ever told to sound; every
@@ -322,6 +336,13 @@ export default function ReelPlayer({ reelId, active, permission, preloadNext, on
           // embeddable from here. The event carries a numeric code and this file does not branch on
           // it -- the answer below is one answer for all of them: stop asking, stand in with the
           // still, then let the reader go on.
+          // The state report. ONE fact is taken from it, by the named code beside its sibling above
+          // -- a bare number is never compared in this file -- and the handler reaches for no method
+          // of the player: the end of a clip tells the page and stops there. Whether the reader
+          // travels, and to where, is the doorway on the page to decide.
+          onStateChange: (event) => {
+            if (event.data === STATE_ENDED) endedRef.current()
+          },
           onError: () => setFailed(true),
         },
       })
@@ -342,6 +363,10 @@ export default function ReelPlayer({ reelId, active, permission, preloadNext, on
   useEffect(() => {
     skipRef.current = onSkip
   }, [onSkip])
+
+  useEffect(() => {
+    endedRef.current = onEnded
+  }, [onEnded])
 
   /**
    * The wait, then the ask -- armed only while this tile is both broken and the one the reader is

@@ -120,19 +120,25 @@ describe('the tile IS the step: one element, two consumers', () => {
 
 describe('the decoder reads the same step the CSS snaps to', () => {
   it('the four bytes of the step law are each written once, and the readers are not deleted', () => {
-    for (const token of [
-      'const scroller = event.currentTarget',
-      'const step = scroller.firstElementChild?.clientHeight ?? 0',
-      'if (step <= 0) return',
-      'const index = Math.min(Math.max(Math.round(',
-    ]) {
-      expect(occurrences(pageSource, token), `${token} is the law, written once`).toBe(1)
+    // B59's restatements, NAMED AS RESTATEMENTS (NOTE-1 family law): the step law is unchanged in
+    // FORMULA and in SPELLING and it now has TWO consumers -- the decoder that answers who is in
+    // view, and the doorway that decides how far to travel. Two consumers, one spelling: a doorway
+    // that measured the step a different way would be a second step law, and these counts are what
+    // stop that. The offset read below is the UNCHANGED one-reader law and it does not move.
+    const stepLaws: [string, number][] = [
+      ['const scroller = event.currentTarget', 1],
+      ['const step = scroller.firstElementChild?.clientHeight ?? 0', 2],
+      ['if (step <= 0) return', 2],
+      ['const index = Math.min(Math.max(Math.round(', 1],
+    ]
+    for (const [token, times] of stepLaws) {
+      expect(occurrences(pageSource, token), `${token} is the law, written ${times} time(s)`).toBe(times)
     }
     expect(
       occurrences(pageSource, 'firstElementChild'),
-      'the step is measured off the FIRST TILE -- the same element the step class is on',
-    ).toBe(1)
-    expect(occurrences(pageSource, 'clientHeight'), 'one height read, one consumer').toBe(1)
+      'the step is measured off the FIRST TILE -- the same element the step class is on -- by both consumers',
+    ).toBe(2)
+    expect(occurrences(pageSource, 'clientHeight'), 'one height read, two consumers, ONE spelling').toBe(2)
     expect(occurrences(pageSource, 'scrollTop'), 'one offset read, one consumer').toBe(1)
   })
 
@@ -166,16 +172,24 @@ describe('the decoder reads the same step the CSS snaps to', () => {
   })
 })
 
-describe('the page never moves the scroller: the programmed-scroll family is banned wholesale', () => {
-  it('every member of the programmed-scroll family is absent, each method with its call bracket', () => {
-    for (const token of ['scrollBy(', 'scrollTo(', 'scroll(', 'scrollIntoView', 'scrollLeft']) {
+describe('the page drives the box EXACTLY ONCE: the programmed-scroll family, narrowed by B59', () => {
+  it('every other member of the family is absent, each method with its call bracket', () => {
+    // B59 (ORDERS-2026-11-30 §4) narrowed this family BY DESIGN, in the open, and paid for it
+    // as this file's role in the field: §4 orders that an ended clip carries the reader to the
+    // next reel, and no formulation exists that moves the box while this five-member ban stays
+    // whole. So ONE member is admitted at ONE site -- the box's own smooth call, censused to exactly
+    // one immediately below -- and every other member stays banned wholesale. The instrument pins
+    // the OLD five-token line ABSENT and pins this narrowed loop whole-line (chain legs 40 and 167),
+    // which is what makes the narrowing auditable instead of a seat quietly deleting a witness.
+    for (const token of ['scrollBy(', 'scroll(', 'scrollIntoView', 'scrollLeft']) {
       expect(occurrences(pageSource, token), `${token} never appears: the page reads, it does not drive`).toBe(0)
     }
+    expect(occurrences(pageSource, 'scrollTo('), 'the box is moved by one call, spelled once').toBe(1)
   })
 
   it('the two READ tokens are censused at one each, so the ban cannot be met by deleting the reader', () => {
     expect(occurrences(pageSource, 'scrollTop'), 'the offset is read exactly once').toBe(1)
-    expect(occurrences(pageSource, 'clientHeight'), 'the step is read exactly once').toBe(1)
+    expect(occurrences(pageSource, 'clientHeight'), 'the step is read by the two consumers and nobody else').toBe(2)
     expect(
       bodyOf(pageSource, SCROLLER_OPENER),
       'and both reads live inside the one decoder that uses them',
@@ -194,6 +208,20 @@ describe('the page never moves the scroller: the programmed-scroll family is ban
     expect(vertical, 'it asks the vertical question').toBeGreaterThan(-1)
     expect(sideways, 'and the sideways question').toBeGreaterThan(-1)
     expect(vertical, 'the vertical question is asked FIRST, so a refresh is never swallowed').toBeLessThan(sideways)
+  })
+
+  it('the one admitted call moves the box itself, and no stylesheet byte drives it', () => {
+    // Why the narrowing is honest and not a loophole: what §4 ordered is the box's OWN motion,
+    // spelled ONCE, so the offsets still pass through the page's single offset reader and the snap
+    // still settles the way a hand settles it. An instant jump would break that pairing, and a CSS
+    // behaviour would move the law into a stylesheet the step law does not read.
+    expect(occurrences(pageSource, "behavior: 'smooth'"), 'the smooth option is spelled once, at the one call').toBe(1)
+    expect(occurrences(pageSource, 'scroll-behavior'), 'smoothness here is a JS option, never a CSS rule').toBe(0)
+    expect(occurrences(pageSource, 'targetPx'), 'the doorway names its target once and hands it over once').toBe(2)
+    expect(
+      occurrences(pageSource, 'const targetPx = next * step'),
+      'the target is the step TIMES a tile count -- the same step the CSS snaps to',
+    ).toBe(1)
   })
 
   it('the stop is spelled as the framework utility, never as a hand-written property', () => {

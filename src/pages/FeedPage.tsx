@@ -133,6 +133,20 @@ export function isPlayerMounted(activeIndex: number, index: number): boolean {
 }
 
 /**
+ * The one ask the leave-a-tile-behind doorway accepts, as a pure function of three numbers so the
+ * graded witness can fire the whole table with no mount and no box -- the mount-window decision
+ * and the swipe predicates above are the species; this lane ships no DOM environment and D-14/B31
+ * owns that door. TWO
+ * refusals, both load-bearing (B59, ORDERS-2026-11-30 §4): a tile that is not the cursor may
+ * not yank the reader anywhere -- a lookahead tile whose clip finished off-screen is nobody's
+ * journey -- and the last tile of the queue has no next to step into. Exactly one ask moves per
+ * cursor, which is what the witness sweeps.
+ */
+export function advanceMove(index: number, current: number, next: number): boolean {
+  return next !== index && index === current
+}
+
+/**
  * The first word of the line the seam writes when the network leg of the ladder came back failed
  * (`src/lib/api.ts`, the trail built in `loadFeed`). B43's offline signal is that line and no
  * other: the seam never throws, so "offline" is not an exception to catch here but a report to
@@ -184,6 +198,15 @@ export default function FeedPage() {
    */
   const [settled, setSettled] = useState(true)
   const [leavingIndex, setLeavingIndex] = useState<number | null>(null)
+  /**
+   * The ONE scrolling box, held so the doorway below can ask IT to travel. B59 (ORDERS-2026-11-30
+   * §4) owes this ref to a measured bug and not to a style: E11 finding B watched a clip end
+   * fire the internal cursor for 8.4 seconds while the box never moved. Holding the element is what
+   * lets the advance command a motion WITHOUT a second read of the offset -- the page keeps its
+   * single offset reader, so the same decoder still answers who is in view and whether the snap has
+   * come to rest, and B58's word runs over this motion exactly as it runs over a hand.
+   */
+  const scrollerRef = useRef<HTMLDivElement | null>(null)
   /**
    * Bumping this re-runs the ladder below. It exists so the retry control re-uses the one call
    * site above instead of growing a second fetch path next to it -- two call sites is two
@@ -339,17 +362,44 @@ export default function FeedPage() {
   }
 
   /**
-   * A tile asked to be left behind (its clip cannot play, and the player already waited). The
-   * reader moves one tile on, and only if they are still standing on the tile that asked: a tile
-   * that errored off-screen, or one whose reader has already swiped away, moves nobody.
+   * THE ONE DOORWAY that leaves a tile behind (B59, ORDERS-2026-11-30 §4). Two doors enter here
+   * and nothing else enters here: the failed-tile lever the player has always been handed, and the
+   * platform's own report that a clip reached its end. The ask is decided by the pure predicate
+   * above; then the BOX is moved, with the page's single smooth call -- the same motion a swipe
+   * rides, so the offsets pass through the one offset reader and nothing has to be told twice --
+   * and only THEN is the cursor commanded. That order is a leg and not a preference: E11 finding B
+   * is the internal number advancing while the reader never travelled. Nothing in the body touches
+   * the lifecycle: B58's word is computed from the same decoder and gives the tile being left its
+   * release and the incoming tile its silence, exactly as it does for a hand.
    */
   const advancePast = (index: number) => {
     const next = Math.min(index + 1, Math.max(queue.length - 1, 0))
-    setActiveIndex((current) => (current === index ? next : current))
-    // Asking the tail for a batch is a request, not a claim: if the reader has already swiped off
-    // this tile the cursor never lands where this asks, and the planner sees either a cursor that
-    // is nowhere near the end or a crossing it has already paid for, and appends nothing.
-    if (next !== index) growIfNeeded(next)
+    // ONE ask answers for the WHOLE act, and everything that touches the screen sits inside its
+    // block: a refused ask -- an off-screen tile whose clip ended, or the last tile of the queue --
+    // commands NOTHING at all, neither the box nor the cursor. Commanding the cursor alone is E11's
+    // finding B re-injected: the array walking for 8.4 observed seconds while the reader stayed put.
+    if (advanceMove(index, activeIndex, next)) {
+      const scroller = scrollerRef.current
+      // No box, no journey: the element is the only thing that can carry a reader anywhere, and a
+      // null here means the tile list is on screen in some other shape (offline, empty).
+      if (scroller !== null) {
+        // The step is measured with the IDENTICAL expression the decoder uses -- two consumers of
+        // one spelling, never two spellings of one step -- and the guard is the decoder's guard
+        // restated, so an unmeasurable box moves nobody rather than teleporting the cursor past it.
+        const step = scroller.firstElementChild?.clientHeight ?? 0
+        if (step <= 0) return
+        const targetPx = next * step
+        // The box's OWN smooth motion, to the next tile's own offset: the offsets pass through the
+        // page's one offset reader exactly as a swipe's do, so the same decoder answers who is in
+        // view and whether the snap has settled, and B58's word runs over an advance unchanged.
+        scroller.scrollTo({ top: targetPx, behavior: 'smooth' })
+        // The cursor FOLLOWS the box it just was carried to, never the other way round.
+        setActiveIndex((current) => (current === index ? next : current))
+        // Asking the tail for a batch is a request, not a claim: the planner sees either a cursor
+        // that is nowhere near the end or a crossing it has already paid for, and appends nothing.
+        growIfNeeded(next)
+      }
+    }
   }
 
   const feed = result?.feed ?? null
@@ -401,6 +451,7 @@ export default function FeedPage() {
         onScroll={onScroll}
         onTouchEnd={onTouchEnd}
         onTouchStart={onTouchStart}
+        ref={scrollerRef}
       >
         {queue.map((reel, index) => {
           // The key carries the position because an endless tail repeats ids: once the feed has
@@ -421,6 +472,7 @@ export default function FeedPage() {
               {isPlayerMounted(activeIndex, index) && (
                 <ReelPlayer
                   active={index === activeIndex}
+                  onEnded={() => advancePast(index)}
                   onSkip={() => advancePast(index)}
                   permission={playbackPermissionFor(index, activeIndex, leavingIndex, settled)}
                   preloadNext={index === activeIndex + LOOKAHEAD}
