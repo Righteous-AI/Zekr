@@ -33,7 +33,7 @@ describe('layout: the clip fills the screen exactly', () => {
 
 describe('gestures and taps', () => {
   it('a transparent layer above the frame owns touches so the page sees swipes', () => {
-    expect(player).toContain('reel-gesture-layer absolute inset-0 z-10')
+    expect(player).toContain('reel-gesture-layer')
     expect(player).toContain("touchAction: 'pan-y'")
   })
   it('the unmute button stops its touches and sits above the gesture layer', () => {

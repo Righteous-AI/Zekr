@@ -1,38 +1,27 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-import { CONTROLS_HIDE_MS, formatTime } from '../src/components/ReelPlayer'
-
 const player = readFileSync('src/components/ReelPlayer.tsx', 'utf8')
 
-describe('reel overlay controls', () => {
-  it('hide after about three seconds', () => {
-    expect(CONTROLS_HIDE_MS).toBe(3000)
+describe('native controls (YouTube play/pause is the control)', () => {
+  it('our own play/pause, seek bar and time readout are gone', () => {
+    expect(player).not.toContain('reel-controls')
+    expect(player).not.toContain('aria-label="Seek"')
+    expect(player).not.toContain('controlsVisible')
+    expect(player).not.toContain('seekTo(')
   })
 
-  it('formats time as m:ss and survives junk', () => {
-    expect(formatTime(0)).toBe('0:00')
-    expect(formatTime(26.9)).toBe('0:26')
-    expect(formatTime(125)).toBe('2:05')
-    expect(formatTime(NaN)).toBe('0:00')
-    expect(formatTime(-4)).toBe('0:00')
+  it('no cover over the frame', () => {
+    expect(player).not.toContain('reel-shield')
   })
 
-  it('are hidden by default and shown by a tap on the gesture layer, which still has pan-y', () => {
-    expect(player).toContain('useState(false)')
-    expect(player).toContain('const [controlsVisible, setControlsVisible] = useState(false)')
-    expect(player).toContain('onClick={() => setControlsVisible((visible) => !visible)}')
-    expect(player).toContain("style={{ touchAction: 'pan-y' }}")
+  it('the middle of the tile is open to the player; four edge strips keep the swipe gestures', () => {
+    expect(player).not.toContain('reel-gesture-layer absolute inset-0')
+    for (const side of ['top', 'bottom', 'left', 'right']) expect(player).toContain(`reel-gesture-${side}`)
+    expect(player.match(/touchAction: 'pan-y'/g)?.length).toBe(4)
   })
 
-  it('do not hide while dragging, restart on interaction, and touches on them do not reach the page', () => {
-    expect(player).toContain('if (controlsVisible && !scrubbing) armHide()')
-    expect(player).toContain('armHide()')
-    expect(player).toContain('onTouchStart={(event) => event.stopPropagation()}')
-    expect(player).toContain('player.seekTo(scrubRef.current, true)')
-  })
-
-  it("YouTube's own controls stay off", () => {
+  it("YouTube's own controls param stays as before", () => {
     expect(readFileSync('src/lib/embeds/hosts.ts', 'utf8')).toContain("controls: '0'")
   })
 })

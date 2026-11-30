@@ -94,8 +94,8 @@ describe('the END signal: subscribed once, named once, and silent about the play
       playerSource,
       'the file never compares a bare zero: the code is reached only through the name',
     ).not.toContain('=== 0')
-    // Changed with the overlay-controls commit: the play/pause button reads the same state code once more.
-    expect(occurrences(playerSource, 'STATE_PLAYING'), 'the sibling: declared once, used by the player and the controls').toBe(4)
+    // Native-controls branch: our own play/pause button is gone, so the state code is read one time fewer.
+    expect(occurrences(playerSource, 'STATE_PLAYING'), 'the sibling: declared once, used by the player and the grace timer').toBe(3)
     expect(
       playerSource,
       'the comparison line is the pinned one',
