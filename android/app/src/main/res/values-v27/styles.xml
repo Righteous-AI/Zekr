@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!--
+      API 27 AND ABOVE ONLY. The -v27 qualifier is the entire reason this file exists: the
+      display cutout attribute set below is an API 27 resource, and declaring it in
+      values/styles.xml would fail the build on the older devices this project still targets.
+      It is said exactly once in this tree, and the instrument counts the saying.
+
+      shortEdges is the cutout law for this app: content may run under a notch along the short
+      edges because, per ORDERS-2026-11-30 §2, the feed carries nothing near them to clip. The
+      screen that DOES need inset padding is the settings screen, and its insets are B56's card.
+
+      Resource resolution REPLACES a qualified style whole; items are not merged into the one in
+      values/styles.xml. So the item that launch theme already carries is repeated here, because
+      dropping it would trade the immersive gain for a splash window with no background. The style
+      name and parent are exactly the ones the MANIFEST already points at (see
+      android/app/src/main/AndroidManifest.xml:16), which is why wiring this theme needed no
+      manifest surgery and no change to values/styles.xml, whose bytes this card leaves alone.
+    -->
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:background">@drawable/splash</item>
+    </style>
+</resources>
