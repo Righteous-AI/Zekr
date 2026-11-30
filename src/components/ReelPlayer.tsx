@@ -98,6 +98,8 @@ interface YTPlayerEvents {
 
 interface YTPlayerOptions {
   host: string
+  width: string
+  height: string
   videoId: string
   playerVars: Record<string, string | number>
   events?: YTPlayerEvents
@@ -142,6 +144,7 @@ export function playbackPermissionFor(index: number, current: number, leaving: n
 /** The API's own state numbering, named once so no bare number is compared anywhere below. */
 const STATE_ENDED = 0
 const STATE_PLAYING = 1
+const STATE_BUFFERING = 3
 
 /**
  * How long the player is given to reach PLAYING on its own before the audible attempt is called
@@ -149,7 +152,7 @@ const STATE_PLAYING = 1
  * autoplay-block event, only a state that never arrives. E10's bench is where this number earns or
  * loses its value.
  */
-const AUTOPLAY_GRACE_MS = 900
+const AUTOPLAY_GRACE_MS = 2500
 
 /** How much of the tile has to leave the box before the clip is handed back. */
 const OFFSCREEN_RATIO = 0.25
@@ -248,6 +251,22 @@ export default function ReelPlayer({ reelId, active, permission, preloadNext, on
   /** Kept fresh for the same reason: the browser's own visibility report must ask the word first. */
   const permissionRef = useRef(permission)
   const [needsUnmute, setNeedsUnmute] = useState(false)
+  /** The platform reported PLAYING at least once: until then the clip's still is painted over the frame. */
+  const [started, setStarted] = useState(false)
+  /**
+   * Latched: a tile builds its player the first time it is the active or the lookahead tile and
+   * keeps it until the page unmounts the tile (the page's mount window bounds how many exist).
+   * Releasing a tile means pause and mute, never destroy: destroying on a touch is what turned the
+   * screen black.
+   */
+  const [built, setBuilt] = useState(false)
+  if (!built && (active || preloadNext)) setBuilt(true)
+  /** True once the platform's own ready report arrived: its methods do not exist before that. */
+  const readyRef = useRef(false)
+  /** The start routine of the current player, shared by the ready report and the permission word. */
+  const startRef = useRef<((player: YTPlayer, sound: boolean) => void) | null>(null)
+  /** The sound-fallback timer. Cleared whenever the tile stops being the one that plays. */
+  const graceRef = useRef(0)
   const [lang, setLang] = useState<Lang>('ar')
   /**
    * The clip this tile could not play -- held as the id, not as a bare flag, so the next clip handed
@@ -276,15 +295,18 @@ export default function ReelPlayer({ reelId, active, permission, preloadNext, on
    * that is still audible is a second clip on glass. Keeping the answer in a ref is what lets the
    * browser's own visibility report below ask it without re-running for every scroll.
    */
+  activeRef.current = active
+  permissionRef.current = permission
   useEffect(() => {
-    activeRef.current = active
-    permissionRef.current = permission
     const player = playerRef.current
     if (player === null) return
+    if (!readyRef.current) return
     if (permission === 'play') {
-      if (getSettings().autoplay) player.playVideo()
+      const settings = getSettings()
+      if (settings.autoplay && startRef.current !== null) startRef.current(player, settings.sound)
       return
     }
+    window.clearTimeout(graceRef.current)
     player.mute()
     player.pauseVideo()
   }, [active, permission])
@@ -298,12 +320,10 @@ export default function ReelPlayer({ reelId, active, permission, preloadNext, on
     // A clip this tile has already been told will not play gets no second player: the teardown
     // below has run, the still stands in, and re-asking the platform would only earn the same error.
     if (failed) return
-    if (permission === 'stop') return
-    if (!active && !preloadNext) return
+    if (!built) return
     const box = boxRef.current
     if (box === null) return
     let cancelled = false
-    let graceTimer = 0
     const settings = getSettings()
     setLang(settings.language === 'en' ? 'en' : 'ar')
     const mount = document.createElement('div')
@@ -313,41 +333,25 @@ export default function ReelPlayer({ reelId, active, permission, preloadNext, on
       if (cancelled) return
       const player = new YT.Player(mount, {
         host: EMBED_ORIGIN,
+        // The API's default frame is 640x390 px: that is what pushed the clip off the right edge
+        // and left the lower half of the screen empty. The frame is told to fill its box.
+        width: '100%',
+        height: '100%',
         videoId: reelId,
         playerVars: { ...PLAYER_PARAMS, origin: window.location.origin },
         events: {
           onReady: () => {
             if (cancelled) return
+            readyRef.current = true
             if (!settings.autoplay) return
-            // The ready door asks the word before anything inside it sounds. A neighbour inside the
-            // mount window is built early so the reader finds it warm when the swipe arrives, and
-            // warm is not released: while the page's answer for this tile is anything but the word
-            // for sounding, the clip stands by at ready and silent. The effect above is then the
-            // only starter, and it starts the clip the moment the word flips -- which is what the
-            // page's doorway does as the reader arrives.
+            // The ready door asks the word before anything inside it sounds: a tile that is only
+            // warm (the lookahead tile) stays ready and silent, and the permission effect above
+            // starts it the moment the word flips.
             if (permissionRef.current !== 'play') return
-            if (!settings.sound) {
-              player.mute()
-              player.playVideo()
-              return
-            }
-            player.playVideo()
-            graceTimer = window.setTimeout(() => {
-              if (player.getPlayerState() === STATE_PLAYING) return
-              player.mute()
-              player.playVideo()
-              setNeedsUnmute(true)
-            }, AUTOPLAY_GRACE_MS)
+            startPlaying(player, settings.sound)
           },
-          // The platform's own report that this clip will not play: deleted, private, or not
-          // embeddable from here. The event carries a numeric code and this file does not branch on
-          // it -- the answer below is one answer for all of them: stop asking, stand in with the
-          // still, then let the reader go on.
-          // The state report. ONE fact is taken from it, by the named code beside its sibling above
-          // -- a bare number is never compared in this file -- and the handler reaches for no method
-          // of the player: the end of a clip tells the page and stops there. Whether the reader
-          // travels, and to where, is the doorway on the page to decide.
           onStateChange: (event) => {
+            if (event.data === STATE_PLAYING) setStarted(true)
             if (event.data === STATE_ENDED) endedRef.current()
           },
           onError: () => setFailed(true),
@@ -356,16 +360,42 @@ export default function ReelPlayer({ reelId, active, permission, preloadNext, on
       playerRef.current = player
     })
 
+    function startPlaying(player: YTPlayer, sound: boolean) {
+      if (!sound) {
+        player.mute()
+        player.playVideo()
+        return
+      }
+      player.unMute()
+      player.playVideo()
+      window.clearTimeout(graceRef.current)
+      graceRef.current = window.setTimeout(() => {
+        // A tile the reader has left must never be restarted by a late timer.
+        if (permissionRef.current !== 'play') return
+        const state = player.getPlayerState()
+        if (state === STATE_PLAYING || state === STATE_BUFFERING) return
+        player.mute()
+        player.playVideo()
+        setNeedsUnmute(true)
+      }, AUTOPLAY_GRACE_MS)
+    }
+    startRef.current = startPlaying
+
     return () => {
       cancelled = true
-      if (graceTimer !== 0) window.clearTimeout(graceTimer)
+      window.clearTimeout(graceRef.current)
       const player = playerRef.current
       playerRef.current = null
+      readyRef.current = false
+      startRef.current = null
       setNeedsUnmute(false)
+      setStarted(false)
       if (player !== null) player.destroy()
       while (box.firstChild !== null) box.removeChild(box.firstChild)
     }
-  }, [active, failed, permission, preloadNext, reelId, setFailed])
+    // Built ONCE per tile and clip. Permission, active and preload are NOT dependencies: a change
+    // of word pauses, mutes or plays this same player and never rebuilds it.
+  }, [built, failed, reelId, setFailed])
 
   useEffect(() => {
     skipRef.current = onSkip
@@ -397,17 +427,11 @@ export default function ReelPlayer({ reelId, active, permission, preloadNext, on
       (entries) => {
         for (const entry of entries) {
           const player = playerRef.current
-          if (player === null) continue
-          if (!entry.isIntersecting) {
-            player.pauseVideo()
-          } else if (
-            permissionRef.current === 'play' &&
-            activeRef.current &&
-            entry.intersectionRatio >= OFFSCREEN_RATIO &&
-            getSettings().autoplay
-          ) {
-            player.playVideo()
-          }
+          if (player === null || !readyRef.current) continue
+          // Leaving the screen pauses. Resuming is NOT done here: only the page's word (the permission
+          // effect above) may start a clip, because this callback can run before the page's latest
+          // word has been committed and then restarted a clip the reader had already left.
+          if (!entry.isIntersecting) player.pauseVideo()
         }
       },
       { threshold: [0, OFFSCREEN_RATIO] },
@@ -418,29 +442,44 @@ export default function ReelPlayer({ reelId, active, permission, preloadNext, on
 
   // Decided before the JSX, so the branch below reads as the two surfaces and nothing more.
   const poster = failed ? failedPosterFor(reelId) : ''
+  // Loading still: painted as a background (not an element) until the clip really plays, so a slow
+  // load shows the clip's own picture and never a bare grey or black box.
+  const still = started || failed ? '' : failedPosterFor(reelId)
 
   return (
-    <div className="reel-player relative h-full w-full">
-      {/* The box React owns stays mounted whatever happens -- the observer above watches this node,
-          and swapping it out from under the observer would leave a clip nobody is told to stop. The
-          still is painted OVER it when the clip cannot play, which is the whole of the fallback. */}
-      <div className="h-full w-full bg-zinc-900" ref={boxRef} />
+    <div
+      className="reel-player relative h-full w-full overflow-hidden bg-black bg-cover bg-center"
+      style={still === '' ? undefined : { backgroundImage: `url(${still})` }}
+    >
+      {/* The box React owns stays mounted whatever happens. The platform's frame is forced to fill it
+          exactly (absolute, 100% x 100%) whatever size attributes the API wrote on it. */}
+      <div
+        className="absolute inset-0 h-full w-full overflow-hidden [&_iframe]:absolute [&_iframe]:inset-0 [&_iframe]:h-full [&_iframe]:w-full [&_iframe]:border-0"
+        ref={boxRef}
+      />
       {failed &&
         (poster === '' ? (
           <div aria-hidden="true" className="absolute inset-0 bg-zinc-900" />
         ) : (
           <img alt="" className="absolute inset-0 h-full w-full bg-zinc-900 object-cover" src={poster} />
         ))}
+      {/* Gesture layer: a frame swallows touches, so without this the page never sees a swipe that
+          starts on the clip. It is transparent, sits above the frame, and touches on it bubble to the
+          scroller (vertical paging) and to the page's touch handlers (sideways, pull-down). */}
+      <div aria-hidden="true" className="reel-gesture-layer absolute inset-0 z-10" style={{ touchAction: 'pan-y' }} />
       {needsUnmute ? (
         <button
-          className="absolute bottom-2 left-2 z-10 rounded-full bg-black/70 px-3 py-1 text-xs text-white"
-          onClick={() => {
+          className="absolute bottom-6 right-4 z-20 rounded-full bg-black/70 px-3 py-1 text-xs text-white"
+          onClick={(event) => {
+            event.stopPropagation()
             const player = playerRef.current
-            if (player === null) return
+            if (player === null || !readyRef.current) return
             player.unMute()
             player.playVideo()
             setNeedsUnmute(false)
           }}
+          onTouchEnd={(event) => event.stopPropagation()}
+          onTouchStart={(event) => event.stopPropagation()}
           type="button"
         >
           {t('unmute', lang)}

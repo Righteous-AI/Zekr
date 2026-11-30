@@ -71,7 +71,7 @@ describe('refresh: one path, two triggers, no way back', () => {
     // And the decision is the gesture's only gate to the one handler: the branch is wired once,
     // in the touch pair, and it leads to the handler and nowhere else.
     expect(
-      pageSource.match(/if \(isRefreshSwipe\(activeIndex, dy\)\) refreshFeed\(\)/g) ?? [],
+      pageSource.match(/if \(isRefreshSwipe\(touchStartIndex\.current, dy\)\) refreshFeed\(\)/g) ?? [],
       'the gesture branch reaches the handler, once',
     ).toHaveLength(1)
     expect(

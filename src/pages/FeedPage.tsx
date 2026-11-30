@@ -299,8 +299,14 @@ export default function FeedPage() {
     // settled on it. B57's witness censuses the offset read at exactly one, so the settle answer is
     // derived from the same number rather than asked for a second time.
     const snapped = Math.abs(offsetPx - index * step) < 1
-    if (index !== activeIndex) setLeavingIndex(activeIndex)
-    if (snapped) setLeavingIndex(null)
+    // Only a REAL scroll unsettles the page. A tap or a drag that never moves the box fires no scroll
+    // event, so it can no longer release the playing clip (that was the black-screen bug). While the
+    // box is between snap points the tile the reader started on is the one being left.
+    if (snapped) {
+      setLeavingIndex(null)
+    } else {
+      setLeavingIndex((leaving) => leaving ?? activeIndex)
+    }
     setSettled(snapped)
     if (index === activeIndex) return
     setActiveIndex(index)
@@ -331,6 +337,9 @@ export default function FeedPage() {
     setRefreshing(true)
     setSessionToken((token) => token + 1)
     setActiveIndex(0)
+    // A refresh is a fresh start: nothing is mid-swipe, so reel 0 may play at once.
+    setSettled(true)
+    setLeavingIndex(null)
   }
 
   /**
@@ -343,14 +352,14 @@ export default function FeedPage() {
    */
   const touchStartY = useRef<number | null>(null)
   const touchStartX = useRef<number | null>(null)
+  /** Which tile the finger LANDED on: a paging swipe that merely ends on reel 0 is not a
+   *  pull-to-refresh, only a drag that began on reel 0 is. */
+  const touchStartIndex = useRef<number>(0)
 
   const onTouchStart = (event: TouchEvent<HTMLDivElement>) => {
     touchStartY.current = event.touches[0]?.clientY ?? null
     touchStartX.current = event.touches[0]?.clientX ?? null
-    // The swipe START is the moment the page stops answering for the old tile: the word goes to the
-    // tile being left before the box has moved, and the cursor tile is not settled any more.
-    setSettled(false)
-    setLeavingIndex(activeIndex)
+    touchStartIndex.current = activeIndex
   }
 
   const onTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
@@ -361,7 +370,7 @@ export default function FeedPage() {
     if (startY === null || startX === null) return
     const dy = (event.changedTouches[0]?.clientY ?? startY) - startY
     const dx = (event.changedTouches[0]?.clientX ?? startX) - startX
-    if (isRefreshSwipe(activeIndex, dy)) refreshFeed()
+    if (isRefreshSwipe(touchStartIndex.current, dy)) refreshFeed()
     if (isSettingsSwipe(dx, dy) === 'open') navigate('/settings')
   }
 

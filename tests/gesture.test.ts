@@ -144,7 +144,7 @@ describe('the sideways decision: one word, three answers, no other effect', () =
 
   it('the vertical question is asked first, so a refresh can never be swallowed by a route', () => {
     const body = feedHandler()
-    const vertical = body.indexOf('isRefreshSwipe(activeIndex, dy)')
+    const vertical = body.indexOf('isRefreshSwipe(touchStartIndex.current, dy)')
     const sideways = body.indexOf('isSettingsSwipe(dx, dy)')
     expect(vertical, 'the handler asks the refresh decision').toBeGreaterThan(-1)
     expect(sideways, 'and then the sideways decision').toBeGreaterThan(-1)

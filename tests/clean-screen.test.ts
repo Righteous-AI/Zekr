@@ -151,7 +151,7 @@ describe('the clean reel screen (B55)', () => {
     expect(occurrences(pageSource, '<p'), 'the offline pair plus the empty pair, and no caption').toBe(4)
     expect(pageLines.filter((line) => line.includes('refreshFeed')), 'one handler, one caller, no control').toHaveLength(2)
     expect(pageSource, 'the handler survives').toContain('const refreshFeed = () => {')
-    expect(pageSource, 'the gesture survives').toContain('if (isRefreshSwipe(activeIndex, dy)) refreshFeed()')
+    expect(pageSource, 'the gesture survives').toContain('if (isRefreshSwipe(touchStartIndex.current, dy)) refreshFeed()')
     const from = pageSource.indexOf('{offline && (')
     expect(from, 'the offline surface rides the offline flag alone').toBeGreaterThan(-1)
     const overlay = pageSource.slice(from, pageSource.indexOf('</div>', from))

@@ -94,7 +94,7 @@ describe('the END signal: subscribed once, named once, and silent about the play
       playerSource,
       'the file never compares a bare zero: the code is reached only through the name',
     ).not.toContain('=== 0')
-    expect(occurrences(playerSource, 'STATE_PLAYING'), 'the sibling the card inherited is unmoved').toBe(2)
+    expect(occurrences(playerSource, 'STATE_PLAYING'), 'the sibling the card inherited is unmoved').toBe(3)
     expect(
       playerSource,
       'the comparison line is the pinned one',

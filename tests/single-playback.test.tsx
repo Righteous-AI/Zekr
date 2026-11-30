@@ -191,43 +191,32 @@ describe('the decision: one tile sounds, and nobody else does', () => {
 
 describe('the page wires the decision it is graded for', () => {
   it('the settle answer is derived from the decoder ONE offset read, not a second one', () => {
-    // B57's witness censuses `scrollTop` at exactly 1 and says out loud that the ban "cannot be met by
-    // deleting the reader". So the settle law must ride the SAME read: three occurrences of the local
-    // (declaration, the index, the settle equality) and one read of the box.
     expect(pageSource.match(/scrollTop/g) ?? [], 'one read of the offset').toHaveLength(1)
     expect(pageSource.match(/offsetPx/g) ?? [], 'declared once, consumed twice').toHaveLength(3)
-    expect(
-      pageLines.filter((line) => line.trim() === 'const offsetPx = scroller.scrollTop'),
-      'the single read, byte-exact',
-    ).toHaveLength(1)
     const decoder = between(pageLines, 'const offsetPx = scroller.scrollTop', 'growIfNeeded(index)')
     expect(
       decoder.lines.filter((line) => line.trim() === 'const snapped = Math.abs(offsetPx - index * step) < 1'),
       'the settle answer is an offset equality against the same step, inside the decoder',
     ).toHaveLength(1)
     expect(decoder.text, 'the settle answer is stored from that equality').toContain('setSettled(snapped)')
-    expect(decoder.text, 'and the tile being left is recorded when the cursor moves').toContain(
-      'if (index !== activeIndex) setLeavingIndex(activeIndex)',
+    expect(decoder.text, 'the tile being left is recorded once, while the box is between snap points').toContain(
+      'setLeavingIndex((leaving) => leaving ?? activeIndex)',
     )
-    expect(decoder.text, 'and cleared once the snap has settled').toContain('if (snapped) setLeavingIndex(null)')
+    expect(decoder.text, 'and cleared once the snap has settled').toContain('setLeavingIndex(null)')
     expect(decoder.text, 'the decoder takes no timer as an input').not.toContain('setTimeout')
   })
-
-  it('both facts are written at the START of the swipe, the settle answer first', () => {
+  it('a touch alone never changes the word: only a real scroll unsettles the page', () => {
+    // Regression for the black-screen bug: the touch start used to set settled=false and name the
+    // tile being left, and only a scroll event cleared it, so a tap or a small drag released the
+    // playing clip and its player was destroyed.
     const start = between(pageLines, 'const onTouchStart = (event: TouchEvent<HTMLDivElement>) => {', '}')
-    const settleAt = start.lines.findIndex((line) => line.trim() === 'setSettled(false)')
-    const leaveAt = start.lines.findIndex((line) => line.trim() === 'setLeavingIndex(activeIndex)')
-    expect(settleAt, 'the swipe start un-settles the box').toBeGreaterThan(-1)
-    expect(leaveAt, 'the swipe start names the tile being left').toBeGreaterThan(-1)
-    expect(settleAt, 'the settle answer goes first, so no render sees a leaving tile that may still sound').toBeLessThan(leaveAt)
-
-    // The five things a swipe start must NOT do: it is not a pager, not a cursor, not a route, not a
-    // mount decision, and it never sounds anything itself.
-    for (const banned of ['scroll', 'setActiveIndex', 'navigate', 'isPlayerMounted', 'playVideo']) {
-      expect(start.text, `the swipe start holds no '${banned}' byte`).not.toContain(banned)
+    for (const banned of ['setSettled', 'setLeavingIndex', 'setActiveIndex', 'navigate', 'playVideo']) {
+      expect(start.text, `the touch start holds no '${banned}' byte`).not.toContain(banned)
     }
+    const refresh = between(pageLines, 'const refreshFeed = () => {', '}')
+    expect(refresh.text, 'a refresh restarts from a settled page').toContain('setSettled(true)')
+    expect(refresh.text, 'and with nobody mid-swipe').toContain('setLeavingIndex(null)')
   })
-
   it('the word reaches the one player element, from exactly one call site', () => {
     expect(
       pageSource.match(/playbackPermissionFor/g) ?? [],
@@ -265,109 +254,67 @@ describe('the page wires the decision it is graded for', () => {
 describe('the player obeys the word it is handed', () => {
   it('only the play answer may sound the clip', () => {
     const effect = permissionEffect()
-    expect(effect.text, 'the effect keeps the word fresh for the browser report').toContain(
-      'permissionRef.current = permission',
-    )
     const playBranchAt = effect.lines.findIndex((line) => line.trim() === "if (permission === 'play') {")
     expect(playBranchAt, 'one branch, and it is the play answer').toBeGreaterThan(-1)
     const rest = effect.lines.slice(playBranchAt + 1).join('\n')
-    expect(rest, 'the sound call sits INSIDE the play branch').toContain('player.playVideo()')
-    expect(rest, 'after that branch the word is not play, and the clip is silenced then paused').toContain(
-      'player.mute()',
-    )
+    expect(rest, 'the sound call sits INSIDE the play branch').toContain('startRef.current(player, settings.sound)')
+    expect(rest, 'after that branch the clip is silenced then paused').toContain('player.mute()')
     const silence = rest.slice(rest.indexOf('player.mute()'))
-    expect(
-      silence.indexOf('player.pauseVideo()'),
-      'a held neighbour is muted AND paused -- never merely paused',
-    ).toBeGreaterThan(-1)
+    expect(silence.indexOf('player.pauseVideo()'), 'a held neighbour is muted AND paused').toBeGreaterThan(-1)
     expect(silence.indexOf('playVideo'), 'and the silence path reaches for no sound').toBe(-1)
+    expect(effect.text, 'methods are only called after the platform said ready').toContain('readyRef.current')
   })
-
-  it('a released tile builds no player, and the word is asked before the mount test', () => {
-    const lifetime = lifetimeEffect()
-    const stopAt = lifetime.lines.findIndex((line) => line.trim() === "if (permission === 'stop') return")
-    const mountAt = lifetime.lines.findIndex((line) => line.trim() === 'if (!active && !preloadNext) return')
-    expect(stopAt, 'the stop answer returns out of the effect that owns the player').toBeGreaterThan(-1)
-    expect(mountAt, 'the build test is still there').toBeGreaterThan(-1)
-    expect(stopAt, 'the word is asked FIRST, so the existing teardown is the release door').toBeLessThan(mountAt)
-    expect(lifetime.text, 'the release reuses the teardown that already exists').toContain('player.destroy()')
-    expect(
-      lifetime.lines.filter((line) => line.trim() === 'if (permission === \'stop\') return'),
-      'one release guard, not two',
-    ).toHaveLength(1)
+  it('a player is built once and never rebuilt or destroyed by a change of word', () => {
+    // Regression: the effect that owns the player used to list permission, active and preloadNext as
+    // dependencies, so a touch (permission -> stop) destroyed the player and left a black tile.
+    expect(playerSource, 'the build effect depends on the clip and the latch only').toContain(
+      '}, [built, failed, reelId, setFailed])',
+    )
+    expect(playerSource, 'no release by permission any more').not.toContain("if (permission === 'stop') return")
+    expect(playerSource.match(/player\.destroy\(\)/g) ?? [], 'one destroy, in the unmount cleanup').toHaveLength(1)
+    expect(playerSource, 'the latch is set the first time the tile is active or the lookahead').toContain(
+      'if (!built && (active || preloadNext)) setBuilt(true)',
+    )
   })
-
-  it('the browser visibility report asks the word before it asks the ratio', () => {
+  it('the browser visibility report only pauses, it never starts a clip', () => {
     const observer = between(
       playerLines,
       'const observer = new IntersectionObserver(',
       'observer.observe(box)',
     )
-    const wordAt = observer.lines.findIndex((line) => line.trim().includes("permissionRef.current === 'play'"))
-    const ratioAt = observer.lines.findIndex((line) => line.trim().includes('entry.intersectionRatio'))
-    expect(wordAt, 'a visibility report may not overrule the page').toBeGreaterThan(-1)
-    expect(ratioAt, 'the ratio is still asked').toBeGreaterThan(-1)
-    expect(wordAt, 'the word comes first: order is the whole law here').toBeLessThan(ratioAt)
-    expect(observer.text, 'and the report never mutes or pauses on its own account while holding').toContain(
-      'player.pauseVideo()',
-    )
+    expect(observer.text, 'leaving the screen pauses').toContain('player.pauseVideo()')
+    expect(observer.text, 'and the report cannot start a clip: only the page word can').not.toContain('playVideo')
   })
-
   it('the ready door asks the word before anything inside it sounds', () => {
-    // The second door that can sound a clip: the platform says "this tile is ready", and a neighbour
-    // built early by the mount window would answer that report by itself. Order is the whole law.
     const door = readyDoor()
     const askAt = door.lines.findIndex((line) => line.trim() === READY_ASK)
-    expect(
-      door.lines.filter((line) => line.trim() === READY_ASK),
-      'the ready door asks the word, exactly once',
-    ).toHaveLength(1)
-    const sounds = door.lines
-      .map((line, offset) => ({ line, offset }))
-      .filter(({ line }) => line.trim() === 'player.playVideo()')
-    expect(sounds, 'the door keeps its three sound calls').toHaveLength(3)
-    expect(
-      sounds.filter(({ offset }) => offset < askAt),
-      'no sound call stands above the ask: the word is asked FIRST',
-    ).toHaveLength(0)
-    const clocks = door.lines
-      .map((line, offset) => ({ line, offset }))
-      .filter(({ line }) => line.trim().startsWith('graceTimer = window.setTimeout'))
-    expect(clocks, 'the grace clock keeps its single arm in this door').toHaveLength(1)
-    expect(
-      clocks.filter(({ offset }) => offset < askAt),
-      'and no retry clock runs for a tile nobody released',
-    ).toHaveLength(0)
+    expect(door.lines.filter((line) => line.trim() === READY_ASK), 'the ask, exactly once').toHaveLength(1)
+    const startAt = door.lines.findIndex((line) => line.includes('startPlaying('))
+    expect(startAt, 'the door starts through the one start routine').toBeGreaterThan(askAt)
     expect(
       door.lines.slice(0, askAt).join('\n'),
       'above the ask stand guards only: no sound, no silence, no clock',
-    ).not.toMatch(/playVideo|pauseVideo|player[.]mute[()]|setTimeout/)
-    expect(
-      door.lines.filter((line) => line.includes('/*') || line.includes('*/')),
-      'no block comment inside the door: a pinned line that is inert is not a law',
-    ).toHaveLength(0)
+    ).not.toMatch(/playVideo|pauseVideo|player[.]mute[()]|setTimeout|startPlaying/)
   })
 
+  it('the sound fallback timer never restarts a tile the reader has left', () => {
+    // Regression: a late timer used to mute and replay a clip the reader had already swiped away from.
+    expect(playerSource).toContain("if (permissionRef.current !== 'play') return")
+    expect(playerSource.match(/clearTimeout\(graceRef\.current\)/g) ?? []).toHaveLength(3)
+    expect(playerSource, 'the word and the active flag are mirrored during render, not in a late effect').toContain(
+      'permissionRef.current = permission',
+    )
+  })
   it('a neighbour held at ready answers to the LIVE word, and the door commands nothing of the page', () => {
     const door = readyDoor()
     expect(
-      door.lines.filter((line) => line.trim() === READY_ASK),
-      'the door reads the ref the effect mirrors, not a word captured when the player was built',
-    ).toHaveLength(1)
-    expect(
       door.lines.filter((line) => /permission\s*===/.test(line)),
-      'the door compares no captured word of its own: a stale copy is not the word',
+      'the door compares no captured word of its own',
     ).toHaveLength(0)
     expect(door.text, 'the ready door moves no reader and grows no queue').not.toMatch(
       /setActiveIndex|scrollTo|growIfNeeded|advancePast/,
     )
-    expect(door.lines.filter((line) => line.trim() === 'player.mute()'), 'the door mutes twice').toHaveLength(2)
-    expect(
-      permissionEffect().text,
-      'the effect that mirrors the word stays the only starter once the word flips',
-    ).toContain('permissionRef.current = permission')
   })
-
   it('the word is one type, one function, and one prop -- no second opinion', () => {
     expect(playerSource.match(/export type PlaybackPermission/g) ?? [], 'one type').toHaveLength(1)
     expect(playerSource.match(/playbackPermissionFor/g) ?? [], 'the definition only; the page calls it').toHaveLength(1)
@@ -384,7 +331,7 @@ describe('the player obeys the word it is handed', () => {
     expect(WORDS.every((word) => playerSource.includes(`'${word}'`)), 'all three words are real').toBe(true)
     expect(playerSource.match(/'play'/g) ?? [], 'the type, the answer, the branch, the report, the ready door').toHaveLength(5)
     expect(playerSource.match(/'hold'/g) ?? [], 'the type, the fallthrough, the settle gate').toHaveLength(3)
-    expect(playerSource.match(/'stop'/g) ?? [], 'the type, the answer, the guard').toHaveLength(3)
+    expect(playerSource.match(/'stop'/g) ?? [], 'the type and the answer').toHaveLength(2)
   })
 })
 
@@ -401,10 +348,10 @@ describe('the rendered tile: one box, and one image only when the clip failed', 
   it('a tile paints exactly one observed box, at full height', () => {
     for (const permission of WORDS) {
       const html = paint(permission, permission === 'play')
-      const boxes = html.match(/class="h-full w-full bg-zinc-900"/g) ?? []
+      const boxes = html.match(/class="absolute inset-0 h-full w-full overflow-hidden \[&amp;_iframe\]:[^"]*"/g) ?? []
       expect(boxes, `one box per tile, whatever the word is (${permission})`).toHaveLength(1)
       expect(html, `the player's own wrapper is full-height (${permission})`).toContain(
-        'class="reel-player relative h-full w-full"',
+        'class="reel-player relative h-full w-full overflow-hidden bg-black bg-cover bg-center"',
       )
       expect(html, `no letterbox frame survives on glass-bound markup (${permission})`).not.toContain('aspect-video')
     }
