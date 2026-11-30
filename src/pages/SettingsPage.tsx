@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type TouchEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 import {
   getSettings,
@@ -9,6 +10,7 @@ import {
 } from '../lib/cap/settingsStore'
 import { loadFeed } from '../lib/api'
 import { t } from '../i18n/messages'
+import { isSettingsSwipe } from './FeedPage'
 import type { ChannelRow } from '../types/reel'
 
 /**
@@ -44,6 +46,12 @@ import type { ChannelRow } from '../types/reel'
  * ordered it: the screen reads the feed, exactly once, through the ladder's own door. A picker whose
  * only supply was an empty prop default is a control pretending to exist, and E10 measured exactly
  * that — one option on the whole screen, and a `channelPick` that changed nothing anywhere.
+ *
+ * B56 (ORDERS-2026-11-30 §3) adds the way back out: this screen carries its OWN touch pair and asks
+ * the feed page's exported sideways decision the same question the feed asks it, honouring only the
+ * `close` answer with one step back. The two doors stay exclusive -- the feed opens this screen, this
+ * screen never opens itself -- and a page-to-page import is ruled lawful for exactly that reason:
+ * two classifiers would be two opinions about one drag, and nothing here imports the other screen.
  *
  * The read is ONE call through the same seam the feed screen already rides, and which rung answers
  * it is that seam's decision rather than this screen's: no second path to the payload opens here.
@@ -151,8 +159,36 @@ export default function SettingsPage({ channels: passedChannels = NO_CHANNELS }:
     options.push({ id: settings.channelPick })
   }
 
+  // B56 (§3): the closing half of the gesture pair. The screen measures its own drag and asks the
+  // feed's exported decision about it, acting on the `close` answer alone: one step back out of the
+  // route it was reached by, no path named here, and no opening of itself.
+  const navigate = useNavigate()
+  const touchStartX = useRef<number | null>(null)
+  const touchStartY = useRef<number | null>(null)
+
+  const onTouchStart = (event: TouchEvent<HTMLElement>) => {
+    touchStartX.current = event.touches[0]?.clientX ?? null
+    touchStartY.current = event.touches[0]?.clientY ?? null
+  }
+
+  const onTouchEnd = (event: TouchEvent<HTMLElement>) => {
+    const startX = touchStartX.current
+    const startY = touchStartY.current
+    touchStartX.current = null
+    touchStartY.current = null
+    if (startX === null || startY === null) return
+    const dx = (event.changedTouches[0]?.clientX ?? startX) - startX
+    const dy = (event.changedTouches[0]?.clientY ?? startY) - startY
+    if (isSettingsSwipe(dx, dy) === 'close') navigate(-1)
+  }
+
   return (
-    <main className="settings-screen" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+    <main
+      className="settings-screen"
+      dir={lang === 'ar' ? 'rtl' : 'ltr'}
+      onTouchEnd={onTouchEnd}
+      onTouchStart={onTouchStart}
+    >
       <h1>{t('settings', lang)}</h1>
 
       <section className="settings-group">

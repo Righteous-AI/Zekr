@@ -19,6 +19,7 @@
 import { readFileSync } from 'node:fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 
 import FeedPage, { OfflineNotice } from '../src/pages/FeedPage'
@@ -27,9 +28,17 @@ import { MESSAGES, type MessageKey } from '../src/i18n/messages'
 const pageSource = readFileSync(new URL('../src/pages/FeedPage.tsx', import.meta.url), 'utf8')
 const pageLines = pageSource.split('\n')
 
-/** The feed screen as a string: the page itself, at the empty queue it starts on. */
+/**
+ * The feed screen as a string: the page itself, at the empty queue it starts on.
+ *
+ * B56 PIN RETIREMENT (ruled by the card, one of three files): the page navigates now, and the
+ * router hook THROWS outside a router -- measured at the freeze, a bare render of this page is an
+ * error rather than a render. So the shell renders inside a memory router, which paints NOTHING of
+ * its own: the report measures the wrapped shell against the shell this file rendered at B55 and
+ * finds the two byte-for-byte the same, which is why every census below keeps its old number.
+ */
 function screenMarkup(): string {
-  return renderToStaticMarkup(createElement(FeedPage))
+  return renderToStaticMarkup(createElement(MemoryRouter, null, createElement(FeedPage)))
 }
 
 /** Every occurrence of a literal, not every line carrying one (NOTE-1's counting). */
@@ -114,7 +123,6 @@ describe('the clean reel screen (B55)', () => {
       '<video',
       '<a ',
       '<Link',
-      'react-router-dom',
       '<h2',
       '<select',
       'onClick={refreshFeed}',
@@ -122,6 +130,11 @@ describe('the clean reel screen (B55)', () => {
     ]) {
       expect(occurrences(pageSource, token), `${token} left the page with the order`).toBe(0)
     }
+    // B56 RETIREMENT, said where a reader looks for it: this list carried the router module name,
+    // because at B55 the page owned no routing byte at all. ORDERS-2026-11-30 §3 puts one route IN
+    // the page, so that entry is retired here -- and the entry ABOVE it, the anchor spelling the
+    // deleted entry button left behind, STAYS banned: the page reaches its route through the
+    // router's own door and still paints no anchor of its own.
     const html = screenMarkup()
     expect(
       html.match(/<img|<iframe|<video|<a\s|<button/g) ?? [],

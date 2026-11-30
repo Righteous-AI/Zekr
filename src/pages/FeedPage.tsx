@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type TouchEvent, type UIEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { loadFeed, usesChannelFirst, type FeedResult } from '../lib/api'
 import { createQueuePlanner, withinTail } from '../lib/queueFeed'
 import { t, type MessageKey } from '../i18n/messages'
@@ -17,6 +18,12 @@ import type { Reel } from '../types/reel'
  * What stays, RULED: the offline notice with the one repair a reader can act on (B43 -- an offline
  * screen is not this screen and must not be stranded without recovery), and the pull-down-on-the-
  * first-tile gesture, which is §3's own refresh and needs no button of its own to live.
+ *
+ * B56 (ORDERS-2026-11-30 §3) adds the HORIZONTAL plane: a clear swipe left opens the settings
+ * screen through the router's own door, taking the path the route tree mounts -- this page names no
+ * route of its own and mounts nothing. The answer to "which way did that drag go?" is the exported
+ * sideways decision below, ONE home for both screens, reading a drag and nothing else: it pages no
+ * tile, moves no cursor, and starts or stops no player. Paging stays the snap-scroll it already was.
  *
  * Strings ship in EN and AR together (AI_RULES.md), and this page keeps none of them: every label
  * is read from the one catalog, `src/i18n/messages.ts`, through `t()`. B28 wrote that catalog and
@@ -70,6 +77,15 @@ const MOUNT_WINDOW = 2
 const SWIPE_DOWN_PX = 120
 
 /**
+ * The sideways threshold, in CSS pixels of travel across the scroller (B56): how far a finger must
+ * move sideways before this page calls the drag a sideways request at all. Named for the same reason
+ * as the number above it -- the value is a decision the product made, not a value to sprinkle through
+ * a handler. A drag has to clear this threshold AND dominate the vertical axis, twice as far across
+ * as it is down, before it counts: that is what keeps a paging swipe from ever being read as a route.
+ */
+const SWIPE_SIDE_PX = 50
+
+/**
  * The ONE constant the ladder readouts ride (B55, §2's own words: the readouts move behind one
  * hidden flag, OFF BY DEFAULT at ship). The count, the origin word, the channel-first line and the
  * trail are diagnostic CODE, not copy: every word they render stays the catalog's, and this card
@@ -89,6 +105,19 @@ const DEBUG_OVERLAY = false;
  */
 export function isRefreshSwipe(activeIndex: number, dyPx: number): boolean {
   return activeIndex === 0 && dyPx >= SWIPE_DOWN_PX
+}
+
+/**
+ * The sideways decision, exported so it can be graded without a mount -- the same species as the
+ * decision above it, and the ONLY place in this app that reads a drag sideways. It answers one of
+ * three words: `open` for a clear swipe left, `close` for a clear swipe right, `none` for anything
+ * else. It decides NOTHING beyond that word: no tile is paged, no cursor moves, no player is started
+ * or stopped, and no screen is named here -- the two screens decide what `open` and `close` mean, each
+ * for its own side of the door. `none` is the common answer and it means the scroller keeps the drag.
+ */
+export function isSettingsSwipe(dxPx: number, dyPx: number): 'open' | 'close' | 'none' {
+  if (Math.abs(dxPx) < SWIPE_SIDE_PX || Math.abs(dxPx) < 2 * Math.abs(dyPx)) return 'none'
+  return dxPx < 0 ? 'open' : 'close'
 }
 
 /**
@@ -157,6 +186,8 @@ export default function FeedPage() {
   const [sessionToken, setSessionToken] = useState(0)
   /** True between a refresh being asked for and reel 0 being painted again. */
   const [refreshing, setRefreshing] = useState(false)
+  /** The router's own door (B56). One navigator in this page, asked by one gesture, for one path. */
+  const navigate = useNavigate()
 
   useEffect(() => {
     let cancelled = false
@@ -254,24 +285,31 @@ export default function FeedPage() {
   }
 
   /**
-   * The second trigger, and why it is a touch pair rather than a scroll report: at the top of the
-   * first tile there is nothing above it to scroll into, so the scroller never answers for a drag
-   * that starts there. The page measures the drag and asks the exported decision about it. A drag
-   * that is not a refresh is left exactly where it was: no tile is paged, nothing is decremented,
-   * and no route is taken.
+   * The touch pair, and why a pair rather than a scroll report: at the top of the first tile there is
+   * nothing above it to scroll into, so the scroller never answers for a drag that starts there, and a
+   * sideways drag moves the scroller not at all. The page measures the drag and asks the two exported
+   * decisions about it, the VERTICAL one first, so a refresh is never swallowed by a route (that order
+   * is §3's, not a preference). A drag neither decision answers is left exactly where it was: no tile
+   * is paged, nothing is decremented, and the reader is still standing on the clip they started on.
    */
   const touchStartY = useRef<number | null>(null)
+  const touchStartX = useRef<number | null>(null)
 
   const onTouchStart = (event: TouchEvent<HTMLDivElement>) => {
     touchStartY.current = event.touches[0]?.clientY ?? null
+    touchStartX.current = event.touches[0]?.clientX ?? null
   }
 
   const onTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
     const startY = touchStartY.current
+    const startX = touchStartX.current
     touchStartY.current = null
-    if (startY === null) return
+    touchStartX.current = null
+    if (startY === null || startX === null) return
     const dy = (event.changedTouches[0]?.clientY ?? startY) - startY
+    const dx = (event.changedTouches[0]?.clientX ?? startX) - startX
     if (isRefreshSwipe(activeIndex, dy)) refreshFeed()
+    if (isSettingsSwipe(dx, dy) === 'open') navigate('/settings')
   }
 
   /**

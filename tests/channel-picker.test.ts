@@ -23,6 +23,7 @@
 import { readFileSync } from 'node:fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import SettingsPage, { channelOptions } from '../src/pages/SettingsPage'
@@ -88,9 +89,17 @@ afterEach(() => {
 
 type Option = { value: string; label: string; selected: boolean }
 
-/** The screen's markup. `channels` is the caller's override; omit it for the screen's own default. */
+/**
+ * The screen's markup. `channels` is the caller's override; omit it for the screen's own default.
+ *
+ * B56 PIN RETIREMENT (ruled by the card, one of three files): since §3 the screen carries its own
+ * touch pair and a router hook, and that hook throws when the screen is rendered outside a router.
+ * The memory router is a context provider that paints nothing, so every option count, order and
+ * selected-state census below counts exactly what it counted before the wrap -- measured, not
+ * assumed: the report diffs this screen's markup at B52's bytes against the wrapped bytes.
+ */
 function markup(props: { channels?: readonly ChannelOption[] } = {}): string {
-  return renderToStaticMarkup(createElement(SettingsPage, props))
+  return renderToStaticMarkup(createElement(MemoryRouter, null, createElement(SettingsPage, props)))
 }
 
 /** The select's options in document order, with the values and labels the document carries. */

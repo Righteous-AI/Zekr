@@ -94,14 +94,23 @@ describe('refresh: one path, two triggers, no way back', () => {
     }
 
     // "Never navigates back", graded as arithmetic: the page contains no decrement of the cursor
-    // anywhere, so there is no previous-tile path for the gesture to be routed into -- and no
-    // router history call for it to be mistaken for.
+    // anywhere, so there is no previous-tile path for the gesture to be routed into.
+    //
+    // B56 PIN RETIREMENT (ruled by the card, one of three files). Two legs here froze B55's world,
+    // in which the page owned no routing byte of any kind. ORDERS-2026-11-30 §3 puts ONE route in
+    // the page -- a swipe left opens settings -- so the blanket "no navigate( anywhere" leg cannot
+    // stand against the order, and it is re-ruled into the STEP law below: no stepped navigation,
+    // forwards or back, which is the thing this leg existed to prove (a refresh is a session
+    // restart, never a step). The browser-history ban survives, minus the router-hook token the
+    // order now requires in the page. The card grades both directions of this re-rule: reinstating
+    // the retired blanket leg reddens its pin, and leaving the step law out reddens another.
     expect(pageSource, 'no previous-tile arithmetic in the page').not.toContain('activeIndex - 1')
     expect(pageSource, 'no index decrement either').not.toContain('index - 1')
-    expect(pageSource, 'the page takes no route history').not.toContain('navigate(')
-    expect(pageSource, 'the page touches no browser-history API').not.toMatch(
-      /window\.history|history\.|useNavigate|useLocation/,
-    )
+    expect(
+      pageSource,
+      'no stepped navigation: a refresh is a session restart, never a step back or forward',
+    ).not.toMatch(/navigate\(-\d|navigate\([0-9]/)
+    expect(pageSource, 'the page touches no browser-history API').not.toMatch(/window\.history|history\.|useLocation/)
 
     // One handler, and since B55 exactly ONE caller: it is defined once and named on two lines --
     // its declaration and the gesture. (The third line this leg counted was the floating refresh

@@ -104,6 +104,20 @@ section is the paragraph all five lines live in).
 - Each new batch avoids videos already shown in this session until all have been shown, then reshuffles everything.
 - The same-channel no-back-to-back rule applies across batch boundaries, so a batch seam is not a chance to repeat a channel.
 
+### Gestures and refresh
+
+- The original request’s “swipe up” for refresh is the EXISTING pull-down-on-the-first-clip gesture: swipe up already means the next clip, so the gesture cards change nothing about it — the refresh answer to that assumption is the pull-down on the first tile.
+- A swipe LEFT anywhere on the feed opens the settings screen; a swipe RIGHT on the settings screen
+  goes back to the feed. Both answers come from the ONE exported decision in the feed page, so the two
+  screens hold one opinion about a drag rather than two.
+- A horizontal swipe NEVER pages a clip and NEVER starts a second playback. The vertical question -- is
+  this a pull-down refresh? -- is always asked first, and a drag that is not clearly sideways belongs to
+  the snap-scroll alone.
+- There is no refresh button on the feed: the pull-down above is the only refresh, and the in-flight
+  mark it paints carries no words of its own.
+- The settings screen pads itself with the WebView safe-area insets (`env(safe-area-inset-*)`), so the
+  list clears a display cutout instead of running under it.
+
 ## Reel list format
 
 The live feed is `zekr-reels-v3`:
