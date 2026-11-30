@@ -41,6 +41,22 @@ const PAGE = 40
 const LOOKAHEAD = 1
 
 /**
+ * The MOUNT window, in tiles (B50): how far from the cursor a tile may sit and still have a player
+ * element at all. Named and pinned because the number is a decision with a crash behind it — the
+ * E10 datum is V8 heap exhaustion then a renderer trap on the 2 GB test image when the endless tail
+ * was flung deep, because every materialised tile held a live platform player and the mounted count
+ * grew with the queue (deaths somewhere between eighty and one hundred and twenty tiles; the tail
+ * law itself measured clean). Two tiles each side: `LOOKAHEAD` needs the next tile live and a swipe
+ * back needs the previous one, which is one each spent, plus ONE tile of margin so a real fling does
+ * not mount and tear an iframe at every single step. The cap this buys is `2 * MOUNT_WINDOW + 1`
+ * live players whatever the queue holds, and it is the cap — a longer tail costs no more players.
+ * Out-of-window tiles are not hidden by CSS: the page does not render their player at all, so the
+ * iframe object is destroyed with the element. The tile ARRAY, its poster and the tail law are
+ * untouched — this window bounds mounts, never rows.
+ */
+const MOUNT_WINDOW = 2
+
+/**
  * The gesture threshold, in CSS pixels of downward travel on the scroller: how far a finger must
  * move from where it landed before this page calls the drag a pull-to-refresh. Named because that
  * number is a decision the product made, not a value to sprinkle through a handler.
@@ -55,6 +71,18 @@ const SWIPE_DOWN_PX = 120
  */
 export function isRefreshSwipe(activeIndex: number, dyPx: number): boolean {
   return activeIndex === 0 && dyPx >= SWIPE_DOWN_PX
+}
+
+/**
+ * The mount decision, exported so it can be graded at real positions without a mount (the
+ * `isOffline` and `isRefreshSwipe` species — this lane ships no DOM environment, D-14/B31 owns that
+ * door). A symmetric window around the cursor: the tile under the reader, the tile the preload looks
+ * ahead to, the tile a swipe back returns to, and one tile of margin beyond each. It decides whether
+ * a player ELEMENT exists, which is the only way this page knows how to end an iframe's life; it
+ * never decides whether a ROW exists, and it never reads storage, a host or a URL.
+ */
+export function isPlayerMounted(activeIndex: number, index: number): boolean {
+  return Math.abs(index - activeIndex) <= MOUNT_WINDOW
 }
 
 /**
@@ -343,15 +371,18 @@ export default function FeedPage() {
             <article key={`${index}-${reel.id}`} className="min-h-[70vh] snap-start border-b border-zinc-800 p-3">
               {/* The poster stays the tile's still surface: the guard owns the page's one `img`, and
                   it is what a reader sees before a player exists at all. The player mounts BESIDE it,
-                  built only for the active tile and for the single tile this page looks ahead to --
-                  the platform's own player, from the hosts table, for a clip this queue chose. */}
+                  built for the tiles inside the mount window of the cursor and for no others -- the
+                  platform's own player, from the hosts table, for a clip this queue chose. Every tile
+                  keeps its poster however far it sits; only the players are windowed. */}
               <PosterSlot poster={poster} />
-              <ReelPlayer
-                active={index === activeIndex}
-                onSkip={() => advancePast(index)}
-                preloadNext={index === activeIndex + LOOKAHEAD}
-                reelId={reel.id}
-              />
+              {isPlayerMounted(activeIndex, index) && (
+                <ReelPlayer
+                  active={index === activeIndex}
+                  onSkip={() => advancePast(index)}
+                  preloadNext={index === activeIndex + LOOKAHEAD}
+                  reelId={reel.id}
+                />
+              )}
               <h2 className="mt-2 text-base font-medium">{reel.title}</h2>
               <p className="mt-1 text-xs opacity-70">{reel.channel}</p>
             </article>
