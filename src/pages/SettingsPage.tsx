@@ -7,7 +7,9 @@ import {
   type Settings,
   type Theme,
 } from '../lib/cap/settingsStore'
+import { loadFeed } from '../lib/api'
 import { t } from '../i18n/messages'
+import type { ChannelRow } from '../types/reel'
 
 /**
  * THE SETTINGS SCREEN — operator item 2's UI half, and the only place in this app that offers a
@@ -33,10 +35,20 @@ import { t } from '../i18n/messages'
  *    decides no colour of its own, which is the only reason the same hook still holds when B42's
  *    player and the feed chrome land.
  *
- * What this screen deliberately does not do, said where a reader will look for it: it starts no
- * player and reads no feed (B42); it has no entry button in the feed, because the feed chrome is
- * B42's card — until then the route is reachable by hash (`#/settings`), which is how QA reaches it
- * today; and it invents no channel list — see `channels` below.
+ * What this screen deliberately does not do, said where a reader will look for it:
+ *
+ * **B52 AMENDS the feed-read law** this header wrote for B41. What still does not happen here: no
+ * player is started, no cache is hand-read, no channel is invented, no word is added, and there is
+ * still no entry button in the feed — that chrome is B51's landing, so the route stays reachable by
+ * hash (`#/settings`), which is how QA reaches it today. What DOES happen now, because E10 AMBER-3
+ * ordered it: the screen reads the feed, exactly once, through the ladder's own door. A picker whose
+ * only supply was an empty prop default is a control pretending to exist, and E10 measured exactly
+ * that — one option on the whole screen, and a `channelPick` that changed nothing anywhere.
+ *
+ * The read is ONE call through the same seam the feed screen already rides, and which rung answers
+ * it is that seam's decision rather than this screen's: no second path to the payload opens here.
+ * A list handed in by a caller still outranks what the screen reads, so a pre-B52 caller keeps the
+ * picker it had.
  */
 
 /** One choice in the picker. `id` is exactly what the store keeps as `channelPick`. */
@@ -50,6 +62,10 @@ interface SettingsPageProps {
   /**
    * The channels a user may pin, supplied by whoever knows them.
    *
+   * Since B52 this is an OVERRIDE rather than the only supply: pass it and it outranks the list the
+   * screen reads for itself; leave it out and the picker is still populated. It stays a prop with an
+   * empty default rather than a constant, for every reason below this line.
+   *
    * A prop with an empty default, not a constant in this file: the only channel lists this build
    * knows about arrive with the feed (B42's card), and the bundled sample ships none of them
    * (`tests/data-truth.test.ts:186` pins `channels` at zero rows). Anything typed here would be
@@ -60,6 +76,23 @@ interface SettingsPageProps {
   channels?: readonly ChannelOption[]
 }
 
+/**
+ * The picker's ONE doorway (B52): the payload's channel rows in, the screen's options out.
+ *
+ * Pure and total — no read, no store, no sort, nothing synthesised. An id is the row's own
+ * `channelId`, which is exactly what the store keeps as a pin; a label is the row's own display
+ * name, trimmed, and that trim is the only string work this file does. Empty in means empty out,
+ * which is what keeps a feed that carries no channels showing the placeholder ALONE instead of an
+ * invented list (the bundled sample's zero-channel truth is pinned by `tests/data-truth.test.ts`).
+ * Order is the payload's order: any newest-first law lives with the queue builder, not here.
+ */
+export function channelOptions(rows: readonly ChannelRow[]): ChannelOption[] {
+  return rows.map((row) => ({ id: row.channelId, name: row.channel.trim() }))
+}
+
+/** The prop default, NAMED so its identity is stable: a fresh literal each render would re-arm the supply effect. */
+const NO_CHANNELS: readonly ChannelOption[] = []
+
 const THEMES: readonly Theme[] = ['system', 'light', 'dark']
 const LANGUAGES = ['ar', 'en'] as const
 
@@ -67,7 +100,7 @@ const LANGUAGES = ['ar', 'en'] as const
 const THEME_KEYS = { system: 'system', light: 'light', dark: 'dark' } as const
 const LANGUAGE_KEYS = { ar: 'arabic', en: 'english' } as const
 
-export default function SettingsPage({ channels = [] }: SettingsPageProps) {
+export default function SettingsPage({ channels: passedChannels = NO_CHANNELS }: SettingsPageProps) {
   // The store is read once to mount and never copied into a second source of truth afterwards.
   const [settings, setSettings] = useState<Settings>(() => getSettings())
 
@@ -88,12 +121,31 @@ export default function SettingsPage({ channels = [] }: SettingsPageProps) {
     }
   }, [settings.theme])
 
+  // B52 supply (E10 AMBER-3): the channels the feed actually carries. ONE call, in the hook pair
+  // this screen already runs, through the seam's own door — which rung of the ladder answers is the
+  // seam's business, and this screen opens no second path to the payload. A passed prop means the
+  // caller knows better, so the read is skipped entirely; a payload that carries nothing leaves the
+  // picker placeholder-only rather than inventing rows to fill it.
+  const [supplied, setSupplied] = useState<ChannelOption[]>([])
+
+  useEffect(() => {
+    if (passedChannels.length > 0) return
+    let alive = true
+    void loadFeed().then((result) => {
+      if (alive) setSupplied(channelOptions(result.feed === null ? [] : result.feed.channels))
+    })
+    return () => {
+      alive = false
+    }
+  }, [passedChannels])
+
   /** The catalog's own two languages; anything the store holds that is not one of them reads AR. */
   const lang: 'ar' | 'en' = settings.language === 'en' ? 'en' : 'ar'
 
   // A pin the supplied list does not know is appended rather than dropped, so a stored value is
   // never invisible — a picker that silently displays "no pin" while the store holds an id would
   // be this screen lying about the settings it is supposed to edit.
+  const channels = passedChannels.length > 0 ? passedChannels : supplied
   const options: ChannelOption[] = [...channels]
   if (settings.channelPick !== null && !options.some((channel) => channel.id === settings.channelPick)) {
     options.push({ id: settings.channelPick })
