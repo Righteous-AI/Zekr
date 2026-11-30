@@ -319,6 +319,13 @@ export default function ReelPlayer({ reelId, active, permission, preloadNext, on
           onReady: () => {
             if (cancelled) return
             if (!settings.autoplay) return
+            // The ready door asks the word before anything inside it sounds. A neighbour inside the
+            // mount window is built early so the reader finds it warm when the swipe arrives, and
+            // warm is not released: while the page's answer for this tile is anything but the word
+            // for sounding, the clip stands by at ready and silent. The effect above is then the
+            // only starter, and it starts the clip the moment the word flips -- which is what the
+            // page's doorway does as the reader arrives.
+            if (permissionRef.current !== 'play') return
             if (!settings.sound) {
               player.mute()
               player.playVideo()

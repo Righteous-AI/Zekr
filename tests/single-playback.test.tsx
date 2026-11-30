@@ -19,6 +19,11 @@
  *     it can see is the SHAPE a tile paints -- one box, and one image only when the clip failed -- and
  *     what it cannot see is named at the bottom of this file rather than left implied.
  *
+ *  4. the READY DOOR (B60), read out of the player's own bytes: the platform's report that a clip may
+ *     start is the SECOND door that can sound a tile, and the law it obeys is an order -- ask the word,
+ *     then sound. A neighbour inside the mount window is built early, so this is the door that used to
+ *     answer for itself.
+ *
  * Named UNVERIFIED at this seat, and by construction: whether a real platform iframe holds exactly one
  * playing stream, whether the taller box fills on glass without bars or crop, and whether a released
  * tile's clip really dies -- all three are E12's screenshot and log-census legs, not legs of this file.
@@ -64,6 +69,15 @@ const permissionEffect = () => between(playerLines, 'permissionRef.current = per
 /** The effect that owns the platform object, anchored on its own first guard. */
 const lifetimeEffect = () =>
   between(playerLines, 'if (failed) return', '}, [active, failed, permission, preloadNext, reelId, setFailed])')
+
+/**
+ * The ready door: the platform's own report that THIS tile's clip can start. B60's law lives in the
+ * order of this one handler, and nowhere else in this file's bytes names it, so it is read here.
+ */
+const readyDoor = () => between(playerLines, 'onReady: () => {', '},')
+
+/** The ruled ask, spelled once here: a drift in the door is a named failure, never a silence. */
+const READY_ASK = "if (permissionRef.current !== 'play') return"
 
 /** What the page hands one tile, for every tile of a queue of `length` at a cursor. */
 function wordsFor(length: number, current: number, leaving: number | null, settled: boolean) {
@@ -299,6 +313,61 @@ describe('the player obeys the word it is handed', () => {
     )
   })
 
+  it('the ready door asks the word before anything inside it sounds', () => {
+    // The second door that can sound a clip: the platform says "this tile is ready", and a neighbour
+    // built early by the mount window would answer that report by itself. Order is the whole law.
+    const door = readyDoor()
+    const askAt = door.lines.findIndex((line) => line.trim() === READY_ASK)
+    expect(
+      door.lines.filter((line) => line.trim() === READY_ASK),
+      'the ready door asks the word, exactly once',
+    ).toHaveLength(1)
+    const sounds = door.lines
+      .map((line, offset) => ({ line, offset }))
+      .filter(({ line }) => line.trim() === 'player.playVideo()')
+    expect(sounds, 'the door keeps its three sound calls').toHaveLength(3)
+    expect(
+      sounds.filter(({ offset }) => offset < askAt),
+      'no sound call stands above the ask: the word is asked FIRST',
+    ).toHaveLength(0)
+    const clocks = door.lines
+      .map((line, offset) => ({ line, offset }))
+      .filter(({ line }) => line.trim().startsWith('graceTimer = window.setTimeout'))
+    expect(clocks, 'the grace clock keeps its single arm in this door').toHaveLength(1)
+    expect(
+      clocks.filter(({ offset }) => offset < askAt),
+      'and no retry clock runs for a tile nobody released',
+    ).toHaveLength(0)
+    expect(
+      door.lines.slice(0, askAt).join('\n'),
+      'above the ask stand guards only: no sound, no silence, no clock',
+    ).not.toMatch(/playVideo|pauseVideo|player[.]mute[()]|setTimeout/)
+    expect(
+      door.lines.filter((line) => line.includes('/*') || line.includes('*/')),
+      'no block comment inside the door: a pinned line that is inert is not a law',
+    ).toHaveLength(0)
+  })
+
+  it('a neighbour held at ready answers to the LIVE word, and the door commands nothing of the page', () => {
+    const door = readyDoor()
+    expect(
+      door.lines.filter((line) => line.trim() === READY_ASK),
+      'the door reads the ref the effect mirrors, not a word captured when the player was built',
+    ).toHaveLength(1)
+    expect(
+      door.lines.filter((line) => /permission\s*===/.test(line)),
+      'the door compares no captured word of its own: a stale copy is not the word',
+    ).toHaveLength(0)
+    expect(door.text, 'the ready door moves no reader and grows no queue').not.toMatch(
+      /setActiveIndex|scrollTo|growIfNeeded|advancePast/,
+    )
+    expect(door.lines.filter((line) => line.trim() === 'player.mute()'), 'the door mutes twice').toHaveLength(2)
+    expect(
+      permissionEffect().text,
+      'the effect that mirrors the word stays the only starter once the word flips',
+    ).toContain('permissionRef.current = permission')
+  })
+
   it('the word is one type, one function, and one prop -- no second opinion', () => {
     expect(playerSource.match(/export type PlaybackPermission/g) ?? [], 'one type').toHaveLength(1)
     expect(playerSource.match(/playbackPermissionFor/g) ?? [], 'the definition only; the page calls it').toHaveLength(1)
@@ -308,9 +377,12 @@ describe('the player obeys the word it is handed', () => {
       playerLines.filter((line) => line.trim() === 'const permissionRef = useRef(permission)'),
       'the word is kept in a ref, not re-read from a closure',
     ).toHaveLength(1)
-    expect(playerSource.match(/permissionRef[.]current/g) ?? [], 'one write, one read').toHaveLength(2)
+    expect(
+      playerSource.match(/permissionRef[.]current/g) ?? [],
+      'the mirror write, the visibility door, the ready door: the word is in hand at both doors that can sound a clip',
+    ).toHaveLength(3)
     expect(WORDS.every((word) => playerSource.includes(`'${word}'`)), 'all three words are real').toBe(true)
-    expect(playerSource.match(/'play'/g) ?? [], 'the type, the answer, the branch, the report').toHaveLength(4)
+    expect(playerSource.match(/'play'/g) ?? [], 'the type, the answer, the branch, the report, the ready door').toHaveLength(5)
     expect(playerSource.match(/'hold'/g) ?? [], 'the type, the fallthrough, the settle gate').toHaveLength(3)
     expect(playerSource.match(/'stop'/g) ?? [], 'the type, the answer, the guard').toHaveLength(3)
   })
@@ -388,5 +460,8 @@ describe('the rendered tile: one box, and one image only when the clip failed', 
  *    FILLS a real viewport with no bars and no crop is E12's screenshot;
  *  - the settle answer is graded as a byte-derived equality plus a pure table. Whether a real fling
  *    emits a final `onScroll` with an offset within 1 px of the tile boundary -- the physical half of
- *    "settled" -- is not a leg of this file, and no leg of this instrument.
+ *    "settled" -- is not a leg of this file, and no leg of this instrument;
+ *  - the ready door is graded as ORDER and CENSUS over its bytes. What it cannot grade from node is
+ *    whether the platform really leaves a never-started clip paused at ready, and whether the arriving
+ *    tile sounds the moment the word flips -- that is E12's playing-stream census on glass.
  */
