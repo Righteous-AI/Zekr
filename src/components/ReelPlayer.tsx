@@ -566,12 +566,13 @@ export default function ReelPlayer({ reelId, active, permission, preloadNext, on
         ) : (
           <img alt="" className="absolute inset-0 h-full w-full bg-zinc-900 object-cover" src={poster} />
         ))}
-      {/* Native controls: YouTube's own play/pause circle is the control, so the middle window of the
-          tile is left open and touches there go straight to the player. The four strips around it
-          are the gesture layer: a frame swallows touches, so without them the page never sees a
-          swipe that starts at the tile's edge (vertical paging, sideways settings, pull-down). */}
+      {/* Native controls: YouTube's own play/pause circle and bar are the controls, so the middle
+          window and the bottom edge of the tile are left open and touches there go straight to the
+          player. The player's bar lives at the bottom, and a strip over it would eat its taps. The
+          remaining three strips (top and both sides) are the gesture layer: a frame swallows
+          touches, so without them the page never sees a swipe that starts at the tile's edge
+          (vertical paging, sideways settings, pull-down). */}
       <div aria-hidden="true" className="reel-gesture-layer reel-gesture-top absolute inset-x-0 top-0 z-10" style={{ height: '20%', touchAction: 'pan-y' }} />
-      <div aria-hidden="true" className="reel-gesture-layer reel-gesture-bottom absolute inset-x-0 bottom-0 z-10" style={{ height: '20%', touchAction: 'pan-y' }} />
       <div aria-hidden="true" className="reel-gesture-layer reel-gesture-left absolute inset-y-0 left-0 z-10" style={{ width: '15%', touchAction: 'pan-y' }} />
       <div aria-hidden="true" className="reel-gesture-layer reel-gesture-right absolute inset-y-0 right-0 z-10" style={{ width: '15%', touchAction: 'pan-y' }} />
       {needsUnmute ? (

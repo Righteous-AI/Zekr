@@ -15,13 +15,17 @@ describe('native controls (YouTube play/pause is the control)', () => {
     expect(player).not.toContain('reel-shield')
   })
 
-  it('the middle of the tile is open to the player; four edge strips keep the swipe gestures', () => {
+  it('the middle of the tile is open to the player; three edge strips keep the swipe gestures', () => {
     expect(player).not.toContain('reel-gesture-layer absolute inset-0')
-    for (const side of ['top', 'bottom', 'left', 'right']) expect(player).toContain(`reel-gesture-${side}`)
-    expect(player.match(/touchAction: 'pan-y'/g)?.length).toBe(4)
+    for (const side of ['top', 'left', 'right']) expect(player).toContain(`reel-gesture-${side}`)
+    expect(player.match(/touchAction: 'pan-y'/g)?.length).toBe(3)
   })
 
-  it("YouTube's own controls param stays as before", () => {
-    expect(readFileSync('src/lib/embeds/hosts.ts', 'utf8')).toContain("controls: '0'")
+  it("the bottom edge is open: YouTube's own bar lives there and a strip would eat its taps", () => {
+    expect(player).not.toContain('reel-gesture-bottom')
+  })
+
+  it("YouTube's own controls are on", () => {
+    expect(readFileSync('src/lib/embeds/hosts.ts', 'utf8')).toContain("controls: '1'")
   })
 })

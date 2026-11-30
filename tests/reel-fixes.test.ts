@@ -43,8 +43,8 @@ describe('gestures and taps', () => {
 })
 
 describe('platform chrome', () => {
-  it('controls and the frame extras are off', () => {
-    expect(EMBED_PARAMS.controls).toBe('0')
+  it("the frame extras are off; YouTube's own controls are on", () => {
+    expect(EMBED_PARAMS.controls).toBe('1')
     expect(EMBED_PARAMS).toMatchObject({ fs: '0', disablekb: '1', iv_load_policy: '3' })
   })
 })

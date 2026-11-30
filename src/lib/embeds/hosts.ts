@@ -30,20 +30,21 @@ export const EMBED_ORIGIN = 'https://www.youtube-nocookie.com'
  * mounted identically:
  *   rel=0         the player's end screen offers this channel instead of the platform's
  *   playsinline=1 the clip plays inside the tile instead of taking over the screen
- *   controls=1    the official player keeps its own controls: this app ships no player code to
- *                 replace them (R-37), so muting them would strand a reel with no way to pause
+ *   controls=1    the official player's own bar is the control (native-controls branch): its
+ *                 play/pause circle and seek bar belong to YouTube, and this app ships no player
+ *                 code to replace them
  *
  * Deliberately absent. `modestbranding`: YouTube retired it in 2024, and a dead parameter in the
  * one embed builder is a claim that outlives its author. `enablejsapi` and `origin`: they belong to
  * the player OBJECT and not to this source string — they enter through `PLAYER_PARAMS` below, where
  * the first one lives, and `origin` is never spelled in this file at all because it names the app's
  * own host and is read at runtime by the mounting. `tests/embed-hosts.test.ts` pins this builder's
- * parameter set exactly, so this object stays exactly as it is.
+ * parameter set exactly.
  */
 export const EMBED_PARAMS = {
   rel: '0',
   playsinline: '1',
-  controls: '0',
+  controls: '1',
   iv_load_policy: '3',
   fs: '0',
   disablekb: '1',
