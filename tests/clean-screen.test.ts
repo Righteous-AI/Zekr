@@ -168,7 +168,7 @@ describe('the clean reel screen (B55)', () => {
     )
     expect(pageLines.filter((line) => line.includes('<ReelPlayer')), 'and one player element').toHaveLength(1)
     expect(occurrences(pageSource, 'isPlayerMounted'), 'signature + that one gate').toBe(2)
-    expect(pageSource, 'the tile keeps the snap geometry B57 owns').toContain('min-h-[70vh] snap-start')
+    expect(pageSource, 'the tile keeps the snap geometry B57 owns').toContain('h-full snap-start snap-always')
     expect(pageSource, 'a tile carries no captions').not.toMatch(/reel\.(title|channel)/)
     expect(pageSource, 'no Arabic is typed into the page: the catalog owns the AR halves').not.toMatch(
       /[\u0600-\u06FF]/,

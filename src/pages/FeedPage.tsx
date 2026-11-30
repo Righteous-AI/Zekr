@@ -242,11 +242,17 @@ export default function FeedPage() {
   }
 
   /**
-   * Which tile is on screen, read from the scroller rather than guessed. The tiles are uniform and
-   * snap-paged, so one tile is one step and the scroll offset says which step is in view: swipe up
-   * advances, swipe down returns, and this only listens. A tile the reader is leaving hands its
-   * player back inside the player itself (its own screen-ownership report), so the page's job here
-   * is only to say which tile may sound.
+   * Which tile is on screen, read from the scroller rather than guessed -- and B57 (ORDERS-2026-11-30
+   * §5) makes the CSS and this arithmetic ONE law over ONE element with TWO consumers. The element's
+   * own height class IS the page's step, and the height read below measures that very element: the
+   * first tile of the box that carries the class. So the two sides are pinned as a pair, and a step
+   * changed in one place reddens the other instead of drifting. The offset divided by that step says
+   * which tile is in view, and the answer is ROUNDED and clamped -- a tile half-passed is the tile
+   * ahead, never the one behind. Swipe up advances, swipe down returns, and this only listens: it
+   * takes the position the browser already settled on and never moves the box, so no scroll method of
+   * any spelling appears in this file. A tile the reader is leaving hands its player back inside the
+   * player itself (its own screen-ownership report), so the page's job here is only to say which tile
+   * may sound.
    */
   const onScroll = (event: UIEvent<HTMLDivElement>) => {
     const scroller = event.currentTarget
@@ -382,10 +388,15 @@ export default function FeedPage() {
           // would let one tile answer for another. Position is stable for an array that only ever
           // grows at its end.
           return (
-            <article key={`${index}-${reel.id}`} className="min-h-[70vh] snap-start">
+            <article key={`${index}-${reel.id}`} className="h-full snap-start snap-always">
               {/* B55 (ORDERS-2026-11-30 §2): the tile IS the player and nothing else. No still
-                  surface, no captions, no framed chrome -- the clean screen. The geometry below is
-                  B57's to rule and the letterbox frame inside the player is B58's. */}
+                  surface, no captions, no framed chrome -- the clean screen. B57 (ORDERS-2026-11-30
+                  §5) now rules the geometry OF THIS ELEMENT: the tile is ONE WHOLE VIEWPORT of the
+                  scrolling box's own content, it snaps to its start edge, and its snap stop is pinned
+                  to ALWAYS so a fling cannot pass a reel -- one swipe moves exactly one reel. The
+                  partial-height step this element used to carry is GONE, not merely unused: a tile
+                  shorter than the box leaves the next one peeking and lets the snap settle anywhere.
+                  The letterbox frame inside the player stays B58's. */}
               {isPlayerMounted(activeIndex, index) && (
                 <ReelPlayer
                   active={index === activeIndex}
