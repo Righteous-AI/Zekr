@@ -38,8 +38,25 @@ public class MainActivity extends BridgeActivity {
         // Draw behind the bars. Called after super so the content view the bridge installs exists.
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
 
-        // The controller is built from THIS window's decor view; the order below is the androidx
-        // recommendation: declare the behavior, then hide, so the first hide is already sticky.
+        hideSystemBars();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        hideSystemBars();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        // The first hide in onCreate can run before the window is attached or be undone by the
+        // bridge's own inset handling; hiding again whenever the window gains focus (launch, return
+        // from another app, after a transient swipe) is what keeps the bars gone.
+        if (hasFocus) hideSystemBars();
+    }
+
+    private void hideSystemBars() {
         WindowInsetsControllerCompat controller =
                 new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());
         controller.setSystemBarsBehavior(

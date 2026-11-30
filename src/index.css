@@ -2,6 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
+/* The page is exactly the screen: no horizontal overflow, no pull-to-refresh or bounce of the
+   WebView itself, and a black backdrop so no gap ever shows a light colour. */
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  overflow-x: hidden;
+  overscroll-behavior: none;
+  background: #000;
+}
+
 /*
  * THE THEME HOOK — B41.
  *
