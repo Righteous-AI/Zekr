@@ -248,16 +248,8 @@ export default function SettingsPage({ channels: passedChannels = NO_CHANNELS }:
       </fieldset>
 
       <section className="settings-group">
-        <label className="settings-row">
-          <span>{t('captions', lang)}</span>
-          <input
-            type="checkbox"
-            role="switch"
-            checked={settings.captions}
-            onChange={(event) => updateSettings({ captions: event.target.checked })}
-          />
-        </label>
-
+        {/* No captions row: captions belong to YouTube's own CC button on the player, which the
+            reader can reach directly. A store switch here fought that button and lost. */}
         <label className="settings-row" htmlFor="zekr-resolution">
           <span>{t('resolution', lang)}</span>
           <select

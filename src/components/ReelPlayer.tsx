@@ -3,7 +3,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { t, type Lang } from '../i18n/messages'
 import { posterUrl } from '../lib/api'
 import { getSettings, type Resolution } from '../lib/cap/settingsStore'
-import { applyCaptions } from '../lib/captions'
 import { EMBED_ORIGIN, IFRAME_API_URL, PLAYER_PARAMS } from '../lib/embeds/hosts'
 
 /**
@@ -84,14 +83,10 @@ interface YTPlayer {
   seekTo?: (seconds: number, allowSeekAhead: boolean) => void
   getCurrentTime?: () => number
   getDuration?: () => number
-  // Best-effort members: YouTube has ignored setPlaybackQuality for embeds since 2018 and the
-  // captions module calls are undocumented, so every use below is optional-called and wrapped.
+  // Best-effort members: YouTube has ignored setPlaybackQuality for embeds since 2018, so every
+  // use below is optional-called and wrapped.
   setPlaybackQuality?: (quality: string) => void
   setPlaybackQualityRange?: (min: string, max?: string) => void
-  loadModule?: (name: string) => void
-  unloadModule?: (name: string) => void
-  getOption?: (module: string, option: string) => unknown
-  setOption?: (module: string, option: string, value: unknown) => void
 }
 
 interface YTPlayerEvents {
@@ -106,8 +101,6 @@ interface YTPlayerEvents {
    * player, because the end of a clip is a request and not an act.
    */
   onStateChange?: (event: { data: number }) => void
-  /** Fires when a module such as captions becomes available; the caption choice is re-applied here. */
-  onApiChange?: () => void
 }
 
 interface YTPlayerOptions {
@@ -237,8 +230,7 @@ export function failedPosterFor(id: string): string {
  * second surface that asks for the same script is not stranded by the first.
  */
 /** Best effort and never fatal: a player that lacks these members, or throws, is left as it is. */
-function applyCaptionsAndQuality(player: YTPlayer, captions: boolean, resolution: Resolution, lang: 'ar' | 'en'): boolean {
-  const done = applyCaptions(player, captions, lang)
+function applyQuality(player: YTPlayer, resolution: Resolution): void {
   try {
     if (resolution !== 'auto') {
       const name = QUALITY_NAMES[resolution]
@@ -248,7 +240,6 @@ function applyCaptionsAndQuality(player: YTPlayer, captions: boolean, resolution
   } catch {
     // ignored
   }
-  return done
 }
 
 let apiScript: Promise<YTNamespace> | null = null
@@ -386,10 +377,6 @@ export default function ReelPlayer({ reelId, active, permission, preloadNext, on
     // with its frame, which the box CSS pins to 100% of this holder.
     const holder = document.createElement('div')
     const appLang: 'ar' | 'en' = settings.language === 'en' ? 'en' : 'ar'
-    let captionTimers: number[] = []
-    const reapplyCaptions = (player: YTPlayer) => {
-      applyCaptionsAndQuality(player, settings.captions, settings.resolution, appLang)
-    }
     const frame = frameSizeFor(settings.resolution, box.clientWidth, box.clientHeight)
     holder.style.position = 'absolute'
     holder.style.left = '0'
@@ -419,8 +406,6 @@ export default function ReelPlayer({ reelId, active, permission, preloadNext, on
         playerVars: {
           ...PLAYER_PARAMS,
           origin: window.location.origin,
-          cc_load_policy: settings.captions ? 1 : 0,
-          cc_lang_pref: appLang,
           hl: appLang,
           ...(settings.resolution === 'auto' ? {} : { vq: QUALITY_NAMES[settings.resolution] }),
         },
@@ -428,7 +413,7 @@ export default function ReelPlayer({ reelId, active, permission, preloadNext, on
           onReady: () => {
             if (cancelled) return
             readyRef.current = true
-            reapplyCaptions(player)
+            applyQuality(player, settings.resolution)
             if (!settings.autoplay) return
             // The ready door asks the word before anything inside it sounds: a tile that is only
             // warm (the lookahead tile) stays ready and silent, and the permission effect above
@@ -436,23 +421,10 @@ export default function ReelPlayer({ reelId, active, permission, preloadNext, on
             if (permissionRef.current !== 'play') return
             startPlaying(player, settings.sound)
           },
-          onApiChange: () => {
-            if (!cancelled) reapplyCaptions(player)
-          },
           onStateChange: (event) => {
             if (event.data === STATE_PLAYING) {
               setStarted(true)
-              if (!cancelled) {
-                // The captions module usually exists only once the clip is playing: apply the
-                // choice now and again shortly after, because the track list can arrive late.
-                reapplyCaptions(player)
-                captionTimers.forEach((id) => window.clearTimeout(id))
-                captionTimers = [600, 1800].map((ms) =>
-                  window.setTimeout(() => {
-                    if (!cancelled) reapplyCaptions(player)
-                  }, ms),
-                )
-              }
+              if (!cancelled) applyQuality(player, settings.resolution)
             }
             if (event.data === STATE_ENDED) endedRef.current()
           },
@@ -485,7 +457,6 @@ export default function ReelPlayer({ reelId, active, permission, preloadNext, on
 
     return () => {
       cancelled = true
-      captionTimers.forEach((id) => window.clearTimeout(id))
       window.clearTimeout(graceRef.current)
       const player = playerRef.current
       playerRef.current = null
@@ -566,13 +537,17 @@ export default function ReelPlayer({ reelId, active, permission, preloadNext, on
         ) : (
           <img alt="" className="absolute inset-0 h-full w-full bg-zinc-900 object-cover" src={poster} />
         ))}
-      {/* Native controls: YouTube's own play/pause circle and bar are the controls, so the middle
-          window and the bottom edge of the tile are left open and touches there go straight to the
-          player. The player's bar lives at the bottom, and a strip over it would eat its taps. The
-          remaining three strips (top and both sides) are the gesture layer: a frame swallows
-          touches, so without them the page never sees a swipe that starts at the tile's edge
-          (vertical paging, sideways settings, pull-down). */}
-      <div aria-hidden="true" className="reel-gesture-layer reel-gesture-top absolute inset-x-0 top-0 z-10" style={{ height: '20%', touchAction: 'pan-y' }} />
+      {/* Native controls: YouTube's own play/pause circle, bar, and top sound/CC buttons are the
+          controls, so the middle window, the bottom edge, and a top-middle window of the tile are
+          left open and touches there go straight to the player. The player's bar lives at the
+          bottom, and its sound and CC buttons live in the top middle: a strip over either would
+          eat their taps. The remaining strips (two top corners and both sides) are the gesture
+          layer: a frame swallows touches, so without them the page never sees a swipe that starts
+          at the tile's edge (vertical paging, sideways settings, pull-down). The top window's
+          width is a guess at where YouTube paints those two buttons, honest about it: too narrow
+          and a button stays covered, too wide and the top corners stop paging. */}
+      <div aria-hidden="true" className="reel-gesture-layer reel-gesture-top-left absolute left-0 top-0 z-10" style={{ width: '24%', height: '20%', touchAction: 'pan-y' }} />
+      <div aria-hidden="true" className="reel-gesture-layer reel-gesture-top-right absolute right-0 top-0 z-10" style={{ width: '24%', height: '20%', touchAction: 'pan-y' }} />
       <div aria-hidden="true" className="reel-gesture-layer reel-gesture-left absolute inset-y-0 left-0 z-10" style={{ width: '15%', touchAction: 'pan-y' }} />
       <div aria-hidden="true" className="reel-gesture-layer reel-gesture-right absolute inset-y-0 right-0 z-10" style={{ width: '15%', touchAction: 'pan-y' }} />
       {needsUnmute ? (

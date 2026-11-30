@@ -41,7 +41,6 @@ export const MESSAGES = {
   english: { en: 'English', ar: 'الإنجليزية' },
   arabic: { en: 'Arabic', ar: 'العربية' },
   resolution: { en: 'Resolution', ar: 'الدقة' },
-  captions: { en: 'Captions', ar: 'الترجمة' },
   allChannels: { en: 'All channels', ar: 'كل القنوات' },
   auto: { en: 'Auto', ar: 'تلقائي' },
 } as const

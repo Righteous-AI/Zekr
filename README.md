@@ -107,7 +107,7 @@ section is the paragraph all five lines live in).
 ### Gestures and refresh
 
 - The original request’s “swipe up” for refresh is the EXISTING pull-down-on-the-first-clip gesture: swipe up already means the next clip, so the gesture cards change nothing about it — the refresh answer to that assumption is the pull-down on the first tile.
-- A swipe LEFT anywhere on the feed opens the settings screen; a swipe RIGHT on the settings screen
+- A swipe RIGHT anywhere on the feed opens the settings screen; a swipe LEFT on the settings screen
   goes back to the feed. Both answers come from the ONE exported decision in the feed page, so the two
   screens hold one opinion about a drag rather than two.
 - A horizontal swipe NEVER pages a clip and NEVER starts a second playback. The vertical question -- is

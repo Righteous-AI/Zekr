@@ -20,7 +20,7 @@ import type { Reel } from '../types/reel'
  * screen is not this screen and must not be stranded without recovery), and the pull-down-on-the-
  * first-tile gesture, which is §3's own refresh and needs no button of its own to live.
  *
- * B56 (ORDERS-2026-11-30 §3) adds the HORIZONTAL plane: a clear swipe left opens the settings
+ * B56 (ORDERS-2026-11-30 §3) adds the HORIZONTAL plane: a clear swipe right opens the settings
  * screen through the router's own door, taking the path the route tree mounts -- this page names no
  * route of its own and mounts nothing. The answer to "which way did that drag go?" is the exported
  * sideways decision below, ONE home for both screens, reading a drag and nothing else: it pages no
@@ -111,14 +111,14 @@ export function isRefreshSwipe(activeIndex: number, dyPx: number): boolean {
 /**
  * The sideways decision, exported so it can be graded without a mount -- the same species as the
  * decision above it, and the ONLY place in this app that reads a drag sideways. It answers one of
- * three words: `open` for a clear swipe left, `close` for a clear swipe right, `none` for anything
+ * three words: `open` for a clear swipe right, `close` for a clear swipe left, `none` for anything
  * else. It decides NOTHING beyond that word: no tile is paged, no cursor moves, no player is started
  * or stopped, and no screen is named here -- the two screens decide what `open` and `close` mean, each
  * for its own side of the door. `none` is the common answer and it means the scroller keeps the drag.
  */
 export function isSettingsSwipe(dxPx: number, dyPx: number): 'open' | 'close' | 'none' {
   if (Math.abs(dxPx) < SWIPE_SIDE_PX || Math.abs(dxPx) < 2 * Math.abs(dyPx)) return 'none'
-  return dxPx < 0 ? 'open' : 'close'
+  return dxPx > 0 ? 'open' : 'close'
 }
 
 /**

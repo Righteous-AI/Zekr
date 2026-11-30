@@ -70,7 +70,6 @@ const GOLDEN = {
   english: { en: 'English', ar: 'الإنجليزية' },
   arabic: { en: 'Arabic', ar: 'العربية' },
   resolution: { en: 'Resolution', ar: 'الدقة' },
-  captions: { en: 'Captions', ar: 'الترجمة' },
   allChannels: { en: 'All channels', ar: 'كل القنوات' },
   auto: { en: 'Auto', ar: 'تلقائي' },
 } as const
@@ -91,7 +90,7 @@ describe('golden copy of the shipped strings (B34)', () => {
     for (const key of golden) {
       expect(catalog.has(key), `golden key ${key} is not in the catalog — the catalog dropped a shipped pair`).toBe(true)
     }
-    expect(golden.size, 'the golden carries twenty-six pairs').toBe(26)
+    expect(golden.size, 'the golden carries twenty-five pairs').toBe(25)
   })
 
   it('every golden entry is a pair with exactly the two shipped languages', () => {

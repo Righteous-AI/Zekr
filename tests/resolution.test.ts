@@ -7,10 +7,9 @@ import { DEFAULT_SETTINGS, RESOLUTIONS } from '../src/lib/cap/settingsStore'
 const player = readFileSync('src/components/ReelPlayer.tsx', 'utf8')
 const settingsPage = readFileSync('src/pages/SettingsPage.tsx', 'utf8')
 
-describe('captions and resolution', () => {
-  it('defaults are 360p and captions off', () => {
+describe('resolution', () => {
+  it('default is 360p', () => {
     expect(DEFAULT_SETTINGS.resolution).toBe('360')
-    expect(DEFAULT_SETTINGS.captions).toBe(false)
     expect(RESOLUTIONS).toContain('360')
   })
 
@@ -22,16 +21,21 @@ describe('captions and resolution', () => {
     expect(frameSizeFor('360', 0, 0)).toBeNull()
   })
 
-  it('the player sends cc_load_policy from the setting, and best-effort quality calls', () => {
-    expect(player).toContain('cc_load_policy: settings.captions ? 1 : 0')
-    expect(player).toContain('applyCaptions(')
-    expect(player).toContain('onApiChange')
+  it('the player makes best-effort quality calls from the setting', () => {
     expect(player).toContain('setPlaybackQualityRange?.')
     expect(player).toContain('vq: QUALITY_NAMES[settings.resolution]')
   })
 
-  it('the settings screen writes both through the store', () => {
-    expect(settingsPage).toContain('updateSettings({ captions: event.target.checked })')
+  it('the app no longer touches captions: YouTube’s own CC button owns them', () => {
+    expect(player).not.toContain('cc_load_policy')
+    expect(player).not.toContain('cc_lang_pref')
+    expect(player).not.toContain('applyCaptions')
+    expect(settingsPage).not.toContain("t('captions'")
+    expect(settingsPage).not.toContain('updateSettings({ captions')
+    expect(settingsPage).not.toContain('settings.captions')
+  })
+
+  it('the settings screen writes the choice through the store', () => {
     expect(settingsPage).toContain('updateSettings({ resolution: event.target.value as Resolution })')
   })
 })

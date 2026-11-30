@@ -1,6 +1,6 @@
 // THE GESTURE REGIME, graded (B56, ORDERS-2026-11-30 §3).
 //
-// Swipe LEFT opens the settings screen; swipe RIGHT goes back. What this file holds the app to:
+// Swipe RIGHT opens the settings screen; swipe LEFT goes back. What this file holds the app to:
 //   * ONE exported decision answers "which way did that drag go?", and it answers with one of three
 //     words -- never a fourth, never a step of the cursor, never a second player;
 //   * a horizontal swipe NEVER pages a clip and NEVER reaches a player: the absence legs below read
@@ -16,7 +16,7 @@
 // decision at real arguments (that arithmetic is fully graded, and only that arithmetic) or reads the
 // bytes that wire it (that wiring is shape, not behaviour). What is NOT graded anywhere here, named so
 // nobody reads it as graded: a real touch event, a real history step, and the Android system-back,
-// which is E12's named leg ("swipe right OR system back closes settings") -- no leg here pretends a
+// which is E12's named leg ("swipe left OR system back closes settings") -- no leg here pretends a
 // WebView's hash history was stepped.
 //
 // `tests/gesture.test.ts` is a `.ts` file: JSX is not legal in it, and nothing here renders.
@@ -66,28 +66,28 @@ const SIDE = 50
 
 describe('the sideways decision: one word, three answers, no other effect', () => {
   it('the named threshold is a threshold: one pixel short is not a swipe, exactly on it is', () => {
-    expect(isSettingsSwipe(-SIDE, 0), 'exactly the named distance to the LEFT opens').toBe('open')
-    expect(isSettingsSwipe(SIDE, 0), 'exactly the named distance to the RIGHT closes').toBe('close')
-    expect(isSettingsSwipe(-(SIDE - 1), 0), 'one pixel short going left is a drag, not a request').toBe('none')
-    expect(isSettingsSwipe(SIDE - 1, 0), 'one pixel short going right is the same nothing').toBe('none')
-    expect(isSettingsSwipe(-SIDE * 40, 0), 'and a long swipe left is the same request').toBe('open')
+    expect(isSettingsSwipe(SIDE, 0), 'exactly the named distance to the RIGHT opens').toBe('open')
+    expect(isSettingsSwipe(-SIDE, 0), 'exactly the named distance to the LEFT closes').toBe('close')
+    expect(isSettingsSwipe(SIDE - 1, 0), 'one pixel short going right is a drag, not a request').toBe('none')
+    expect(isSettingsSwipe(-(SIDE - 1), 0), 'one pixel short going left is the same nothing').toBe('none')
+    expect(isSettingsSwipe(SIDE * 40, 0), 'and a long swipe right is the same request').toBe('open')
   })
 
   it('a sideways drag must dominate the vertical axis before it answers anything', () => {
     // The dominance ratio is 2:1 by the pinned guard: twice as far across as down, or the drag is
     // the scroller's business. Graded on both sides of the ratio, and on both directions.
     expect(isSettingsSwipe(60, 40), '60 across against 40 down is not twice, so it is not a request').toBe('none')
-    expect(isSettingsSwipe(120, 40), '120 against 40 is 3:1, and that is a swipe right').toBe('close')
-    expect(isSettingsSwipe(-120, 40), 'the same magnitude the other way is a swipe left').toBe('open')
-    expect(isSettingsSwipe(2 * 40, 40), 'exactly twice the vertical travel counts').toBe('close')
+    expect(isSettingsSwipe(120, 40), '120 against 40 is 3:1, and that is a swipe right').toBe('open')
+    expect(isSettingsSwipe(-120, 40), 'the same magnitude the other way is a swipe left').toBe('close')
+    expect(isSettingsSwipe(2 * 40, 40), 'exactly twice the vertical travel counts').toBe('open')
     expect(isSettingsSwipe(2 * 40 - 1, 40), 'one pixel under twice does not').toBe('none')
   })
 
-  it('left opens and right closes, and the two are never each other', () => {
+  it('right opens and left closes, and the two are never each other', () => {
     const left = isSettingsSwipe(-400, 0)
     const right = isSettingsSwipe(400, 0)
-    expect(left, 'a clear swipe left is the opening answer').toBe('open')
-    expect(right, 'a clear swipe right is the closing answer').toBe('close')
+    expect(right, 'a clear swipe right is the opening answer').toBe('open')
+    expect(left, 'a clear swipe left is the closing answer').toBe('close')
     expect(left, 'and the two answers are not the same word').not.toBe(right)
   })
 
