@@ -108,6 +108,32 @@ interface WindowWithYT extends Window {
 }
 
 /** The API's own state numbering, named once so no bare number is compared anywhere below. */
+/**
+ * The page's answer to one question, asked of every tile on every render: may THIS tile's clip be
+ * sounding right now? The word lives here because the lifecycle lives here, and the page keeps every
+ * fact the word needs -- the cursor, its settle answer, and the tile the reader is leaving -- because
+ * only the page's scroll decoder sees the box. Three answers, and their ORDER is the law: a tile the
+ * reader has left is released even while it is still the cursor tile and still settled, because
+ * mid-fling two clips alive is exactly the disease that killed the b5 bench.
+ */
+export type PlaybackPermission = 'play' | 'hold' | 'stop'
+
+/**
+ * The decision, as a pure function of three numbers and one boolean, so the graded witness can fire
+ * the whole table with no mount and no platform object.
+ *
+ * A tile the reader started leaving gets the release answer FIRST, before the cursor is even asked:
+ * the swipe, not the settle, is what takes the previous clip off. The cursor tile sounds only once
+ * the snap has settled on it -- mid-fling it holds, silent. Everything else holds: built, silent,
+ * paused, ready, and never the one that sounds.
+ */
+export function playbackPermissionFor(index: number, current: number, leaving: number | null, settled: boolean): PlaybackPermission {
+  if (leaving === index) return 'stop'
+  if (index === current) return settled ? 'play' : 'hold'
+  return 'hold'
+}
+
+/** The API's own state numbering, named once so no bare number is compared anywhere below. */
 const STATE_PLAYING = 1
 
 /**
@@ -189,18 +215,26 @@ interface ReelPlayerProps {
   /** The page's one lookahead tile: build the player now so the next swipe is not a cold start. */
   preloadNext: boolean
   /**
+   * The page's word for this tile, from the decision above. This file never computes it and never
+   * second-guesses it: it obeys. A tile holding is silent and paused; a tile released is torn down by
+   * the effect that already owns the platform object, which is the only release mechanism here.
+   */
+  permission: PlaybackPermission
+  /**
    * Leave this tile behind. Which tile is active is the page's number and the page's decision; this
    * file only makes the request, and only for itself.
    */
   onSkip: () => void
 }
 
-export default function ReelPlayer({ reelId, active, preloadNext, onSkip }: ReelPlayerProps) {
+export default function ReelPlayer({ reelId, active, permission, preloadNext, onSkip }: ReelPlayerProps) {
   /** The box React owns. The platform's player replaces whatever is *inside* it, never this node. */
   const boxRef = useRef<HTMLDivElement | null>(null)
   const playerRef = useRef<YTPlayer | null>(null)
   /** Kept fresh so the observer's callback never plays a tile the reader has already left. */
   const activeRef = useRef(active)
+  /** Kept fresh for the same reason: the browser's own visibility report must ask the word first. */
+  const permissionRef = useRef(permission)
   const [needsUnmute, setNeedsUnmute] = useState(false)
   const [lang, setLang] = useState<Lang>('ar')
   /**
@@ -222,17 +256,24 @@ export default function ReelPlayer({ reelId, active, preloadNext, onSkip }: Reel
    */
   const skipRef = useRef(onSkip)
 
-  /** The active tile is the only one asked to play; leaving it hands the clip back immediately. */
+  /**
+   * The word, obeyed. The cursor tile that has SETTLED is the only one ever told to sound; every
+   * other tile this file holds is silenced AND paused -- never merely paused, because a held neighbour
+   * that is still audible is a second clip on glass. Keeping the answer in a ref is what lets the
+   * browser's own visibility report below ask it without re-running for every scroll.
+   */
   useEffect(() => {
     activeRef.current = active
+    permissionRef.current = permission
     const player = playerRef.current
     if (player === null) return
-    if (!active) {
-      player.pauseVideo()
+    if (permission === 'play') {
+      if (getSettings().autoplay) player.playVideo()
       return
     }
-    if (getSettings().autoplay) player.playVideo()
-  }, [active])
+    player.mute()
+    player.pauseVideo()
+  }, [active, permission])
 
   /**
    * The player's life, from the moment this tile becomes worth one to the moment it stops being
@@ -243,6 +284,7 @@ export default function ReelPlayer({ reelId, active, preloadNext, onSkip }: Reel
     // A clip this tile has already been told will not play gets no second player: the teardown
     // below has run, the still stands in, and re-asking the platform would only earn the same error.
     if (failed) return
+    if (permission === 'stop') return
     if (!active && !preloadNext) return
     const box = boxRef.current
     if (box === null) return
@@ -295,7 +337,7 @@ export default function ReelPlayer({ reelId, active, preloadNext, onSkip }: Reel
       if (player !== null) player.destroy()
       while (box.firstChild !== null) box.removeChild(box.firstChild)
     }
-  }, [active, failed, preloadNext, reelId, setFailed])
+  }, [active, failed, permission, preloadNext, reelId, setFailed])
 
   useEffect(() => {
     skipRef.current = onSkip
@@ -326,7 +368,12 @@ export default function ReelPlayer({ reelId, active, preloadNext, onSkip }: Reel
           if (player === null) continue
           if (!entry.isIntersecting) {
             player.pauseVideo()
-          } else if (activeRef.current && entry.intersectionRatio >= OFFSCREEN_RATIO && getSettings().autoplay) {
+          } else if (
+            permissionRef.current === 'play' &&
+            activeRef.current &&
+            entry.intersectionRatio >= OFFSCREEN_RATIO &&
+            getSettings().autoplay
+          ) {
             player.playVideo()
           }
         }
@@ -341,11 +388,11 @@ export default function ReelPlayer({ reelId, active, preloadNext, onSkip }: Reel
   const poster = failed ? failedPosterFor(reelId) : ''
 
   return (
-    <div className="reel-player relative mt-2 w-full">
+    <div className="reel-player relative h-full w-full">
       {/* The box React owns stays mounted whatever happens -- the observer above watches this node,
           and swapping it out from under the observer would leave a clip nobody is told to stop. The
           still is painted OVER it when the clip cannot play, which is the whole of the fallback. */}
-      <div className="aspect-video w-full bg-zinc-900" ref={boxRef} />
+      <div className="h-full w-full bg-zinc-900" ref={boxRef} />
       {failed &&
         (poster === '' ? (
           <div aria-hidden="true" className="absolute inset-0 bg-zinc-900" />

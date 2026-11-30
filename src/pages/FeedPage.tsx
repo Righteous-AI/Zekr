@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { loadFeed, usesChannelFirst, type FeedResult } from '../lib/api'
 import { createQueuePlanner, withinTail } from '../lib/queueFeed'
 import { t, type MessageKey } from '../i18n/messages'
-import ReelPlayer from '../components/ReelPlayer'
+import ReelPlayer, { playbackPermissionFor } from '../components/ReelPlayer'
 import type { Reel } from '../types/reel'
 
 /**
@@ -177,6 +177,14 @@ export default function FeedPage() {
   /** Which tile the reader is on. One number, owned by the page: the player never decides it. */
   const [activeIndex, setActiveIndex] = useState(0)
   /**
+   * B58's two settle facts, both written by the ONE decoder below and nowhere else: whether the snap
+   * has come to rest on a tile, and which tile the reader started leaving. The second is what releases
+   * the previous clip at the START of the swipe rather than at the end of it -- mid-fling this page
+   * holds two tiles mounted and no clip sounding.
+   */
+  const [settled, setSettled] = useState(true)
+  const [leavingIndex, setLeavingIndex] = useState<number | null>(null)
+  /**
    * Bumping this re-runs the ladder below. It exists so the retry control re-uses the one call
    * site above instead of growing a second fetch path next to it -- two call sites is two
    * cancellation bugs, and the card's law is that retry re-runs the shipped path and nothing else.
@@ -258,7 +266,15 @@ export default function FeedPage() {
     const scroller = event.currentTarget
     const step = scroller.firstElementChild?.clientHeight ?? 0
     if (step <= 0) return
-    const index = Math.min(Math.max(Math.round(scroller.scrollTop / step), 0), Math.max(queue.length - 1, 0))
+    const offsetPx = scroller.scrollTop
+    const index = Math.min(Math.max(Math.round(offsetPx / step), 0), Math.max(queue.length - 1, 0))
+    // ONE read of the offset answers BOTH questions -- which tile is in view, and whether the snap has
+    // settled on it. B57's witness censuses the offset read at exactly one, so the settle answer is
+    // derived from the same number rather than asked for a second time.
+    const snapped = Math.abs(offsetPx - index * step) < 1
+    if (index !== activeIndex) setLeavingIndex(activeIndex)
+    if (snapped) setLeavingIndex(null)
+    setSettled(snapped)
     if (index === activeIndex) return
     setActiveIndex(index)
     growIfNeeded(index)
@@ -304,6 +320,10 @@ export default function FeedPage() {
   const onTouchStart = (event: TouchEvent<HTMLDivElement>) => {
     touchStartY.current = event.touches[0]?.clientY ?? null
     touchStartX.current = event.touches[0]?.clientX ?? null
+    // The swipe START is the moment the page stops answering for the old tile: the word goes to the
+    // tile being left before the box has moved, and the cursor tile is not settled any more.
+    setSettled(false)
+    setLeavingIndex(activeIndex)
   }
 
   const onTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
@@ -396,11 +416,13 @@ export default function FeedPage() {
                   to ALWAYS so a fling cannot pass a reel -- one swipe moves exactly one reel. The
                   partial-height step this element used to carry is GONE, not merely unused: a tile
                   shorter than the box leaves the next one peeking and lets the snap settle anywhere.
-                  The letterbox frame inside the player stays B58's. */}
+                  The letterbox frame the player used to carry is GONE here (B58): this tile IS the
+                  frame, so the clip fills the tile and the tile is the step. */}
               {isPlayerMounted(activeIndex, index) && (
                 <ReelPlayer
                   active={index === activeIndex}
                   onSkip={() => advancePast(index)}
+                  permission={playbackPermissionFor(index, activeIndex, leavingIndex, settled)}
                   preloadNext={index === activeIndex + LOOKAHEAD}
                   reelId={reel.id}
                 />
