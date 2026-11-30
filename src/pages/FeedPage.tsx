@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type TouchEvent, type UIEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { loadFeed, posterUrl, usesChannelFirst, type FeedResult } from '../lib/api'
 import { createQueuePlanner, withinTail } from '../lib/queueFeed'
 import { t, type MessageKey } from '../i18n/messages'
@@ -410,7 +411,24 @@ export default function FeedPage() {
           page's FIRST button literal as the retry control, so a second control that queues ahead of
           it would silently change what that leg reads. Positioned top-right for the thumb, which is
           presentation; the file order is the part with a leg on it. */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex justify-end px-3 py-2">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex justify-end gap-2 px-3 py-2">
+        {/* B51 (E10 RED-2): the settings screen has existed since B41 and nothing on the feed
+            could reach it by touch -- E10 counted zero anchors on this screen. The affordance is a
+            router Link, not a state flag: it renders a real anchor whose target is the path the
+            route table already mounts, so it is keyboard- and screen-reader-accessible by
+            construction and the table stays the only place a path is decided. Its words are the
+            catalog's own settings pair, carried by the page's Label, which is why this file gains a
+            key NAME and not one byte of copy. It joins the EXISTING floating row, BEFORE the
+            refresh control: a justify-end row mirrors the pair under RTL with no physical left/right
+            bytes, the page's first button literal stays the offline retry that the protected
+            reel-states leg reads, and the row declines pointer events to its children individually,
+            so this anchor takes its own. */}
+        <Link
+          className="pointer-events-auto rounded-full border border-zinc-400 bg-black/60 px-3 py-1 text-xs"
+          to="/settings"
+        >
+          <Label k="settings" />
+        </Link>
         <button
           className="pointer-events-auto rounded-full border border-zinc-400 bg-black/60 px-3 py-1 text-xs disabled:opacity-40"
           disabled={planner === null || refreshing}
