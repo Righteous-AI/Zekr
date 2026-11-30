@@ -104,7 +104,7 @@ function markup(props: { channels?: readonly ChannelOption[] } = {}): string {
 
 /** The select's options in document order, with the values and labels the document carries. */
 function options(html: string): Option[] {
-  const block = html.match(/<select[\s\S]*?<\/select>/)
+  const block = html.match(/<select id="zekr-channel-pick"[\s\S]*?<\/select>/)
   expect(block, 'the screen renders a select').not.toBeNull()
   const found: Option[] = []
   for (const match of (block as RegExpMatchArray)[0].matchAll(/<option\b([^>]*)>([\s\S]*?)<\/option>/g)) {

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { t, type Lang } from '../i18n/messages'
 import { posterUrl } from '../lib/api'
-import { getSettings } from '../lib/cap/settingsStore'
+import { getSettings, type Resolution } from '../lib/cap/settingsStore'
 import { EMBED_ORIGIN, IFRAME_API_URL, PLAYER_PARAMS } from '../lib/embeds/hosts'
 
 /**
@@ -80,6 +80,12 @@ interface YTPlayer {
   unMute: () => void
   destroy: () => void
   getPlayerState: () => number
+  // Best-effort members: YouTube has ignored setPlaybackQuality for embeds since 2018 and the
+  // captions module calls are undocumented, so every use below is optional-called and wrapped.
+  setPlaybackQuality?: (quality: string) => void
+  setPlaybackQualityRange?: (min: string, max?: string) => void
+  loadModule?: (name: string) => void
+  unloadModule?: (name: string) => void
 }
 
 interface YTPlayerEvents {
@@ -124,6 +130,33 @@ interface WindowWithYT extends Window {
  * reader has left is released even while it is still the cursor tile and still settled, because
  * mid-fling two clips alive is exactly the disease that killed the b5 bench.
  */
+/** The IFrame API's quality names for each height the settings screen offers. */
+const QUALITY_NAMES: Record<Exclude<Resolution, 'auto'>, string> = {
+  '144': 'tiny',
+  '240': 'small',
+  '360': 'medium',
+  '480': 'large',
+  '720': 'hd720',
+  '1080': 'hd1080',
+}
+
+/**
+ * The size the platform frame is laid out at so the player picks about the chosen height. YouTube
+ * chooses the adaptive rendition from the player's own CSS size, so the frame is made `height` px
+ * tall (same aspect as the tile) and scaled up to fill the tile. Returns null when no scaling
+ * applies: 'auto', an unmeasured tile, or a tile already no taller than the chosen height.
+ */
+export function frameSizeFor(
+  resolution: Resolution,
+  boxWidth: number,
+  boxHeight: number,
+): { width: number; height: number; scale: number } | null {
+  if (resolution === 'auto' || boxWidth <= 0 || boxHeight <= 0) return null
+  const height = Number(resolution)
+  if (!(height > 0) || boxHeight <= height) return null
+  return { width: Math.round((boxWidth * height) / boxHeight), height, scale: boxHeight / height }
+}
+
 export type PlaybackPermission = 'play' | 'hold' | 'stop'
 
 /**
@@ -195,6 +228,29 @@ export function failedPosterFor(id: string): string {
  * to `check:network` — and the platform's own ready callback is chained rather than replaced, so a
  * second surface that asks for the same script is not stranded by the first.
  */
+/** Best effort and never fatal: a player that lacks these members, or throws, is left as it is. */
+function applyCaptionsAndQuality(player: YTPlayer, captions: boolean, resolution: Resolution): void {
+  try {
+    if (captions) {
+      player.loadModule?.('captions')
+    } else {
+      player.unloadModule?.('captions')
+      player.unloadModule?.('cc')
+    }
+  } catch {
+    // ignored
+  }
+  try {
+    if (resolution !== 'auto') {
+      const name = QUALITY_NAMES[resolution]
+      player.setPlaybackQuality?.(name)
+      player.setPlaybackQualityRange?.(name, name)
+    }
+  } catch {
+    // ignored
+  }
+}
+
 let apiScript: Promise<YTNamespace> | null = null
 
 function loadIframeApi(): Promise<YTNamespace> {
@@ -326,8 +382,25 @@ export default function ReelPlayer({ reelId, active, permission, preloadNext, on
     let cancelled = false
     const settings = getSettings()
     setLang(settings.language === 'en' ? 'en' : 'ar')
+    // The holder carries the chosen-resolution size and the scale-up; the platform replaces `mount`
+    // with its frame, which the box CSS pins to 100% of this holder.
+    const holder = document.createElement('div')
+    const frame = frameSizeFor(settings.resolution, box.clientWidth, box.clientHeight)
+    holder.style.position = 'absolute'
+    holder.style.left = '0'
+    holder.style.top = '0'
+    if (frame === null) {
+      holder.style.width = '100%'
+      holder.style.height = '100%'
+    } else {
+      holder.style.width = `${frame.width}px`
+      holder.style.height = `${frame.height}px`
+      holder.style.transformOrigin = '0 0'
+      holder.style.transform = `scale(${frame.scale})`
+    }
     const mount = document.createElement('div')
-    box.appendChild(mount)
+    holder.appendChild(mount)
+    box.appendChild(holder)
 
     void loadIframeApi().then((YT) => {
       if (cancelled) return
@@ -338,11 +411,17 @@ export default function ReelPlayer({ reelId, active, permission, preloadNext, on
         width: '100%',
         height: '100%',
         videoId: reelId,
-        playerVars: { ...PLAYER_PARAMS, origin: window.location.origin },
+        playerVars: {
+          ...PLAYER_PARAMS,
+          origin: window.location.origin,
+          cc_load_policy: settings.captions ? 1 : 0,
+          ...(settings.resolution === 'auto' ? {} : { vq: QUALITY_NAMES[settings.resolution] }),
+        },
         events: {
           onReady: () => {
             if (cancelled) return
             readyRef.current = true
+            applyCaptionsAndQuality(player, settings.captions, settings.resolution)
             if (!settings.autoplay) return
             // The ready door asks the word before anything inside it sounds: a tile that is only
             // warm (the lookahead tile) stays ready and silent, and the permission effect above

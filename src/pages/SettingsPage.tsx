@@ -5,6 +5,8 @@ import {
   getSettings,
   subscribeSettings,
   updateSettings,
+  RESOLUTIONS,
+  type Resolution,
   type Settings,
   type Theme,
 } from '../lib/cap/settingsStore'
@@ -244,6 +246,33 @@ export default function SettingsPage({ channels: passedChannels = NO_CHANNELS }:
           </label>
         ))}
       </fieldset>
+
+      <section className="settings-group">
+        <label className="settings-row">
+          <span>{t('captions', lang)}</span>
+          <input
+            type="checkbox"
+            role="switch"
+            checked={settings.captions}
+            onChange={(event) => updateSettings({ captions: event.target.checked })}
+          />
+        </label>
+
+        <label className="settings-row" htmlFor="zekr-resolution">
+          <span>{t('resolution', lang)}</span>
+          <select
+            id="zekr-resolution"
+            value={settings.resolution}
+            onChange={(event) => updateSettings({ resolution: event.target.value as Resolution })}
+          >
+            {RESOLUTIONS.map((value) => (
+              <option value={value} key={value}>
+                {value === 'auto' ? t('auto', lang) : `${value}p`}
+              </option>
+            ))}
+          </select>
+        </label>
+      </section>
 
       <section className="settings-group">
         <label className="settings-row" htmlFor="zekr-channel-pick">
