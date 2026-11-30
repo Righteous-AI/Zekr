@@ -80,6 +80,9 @@ interface YTPlayer {
   unMute: () => void
   destroy: () => void
   getPlayerState: () => number
+  seekTo?: (seconds: number, allowSeekAhead: boolean) => void
+  getCurrentTime?: () => number
+  getDuration?: () => number
   // Best-effort members: YouTube has ignored setPlaybackQuality for embeds since 2018 and the
   // captions module calls are undocumented, so every use below is optional-called and wrapped.
   setPlaybackQuality?: (quality: string) => void
@@ -155,6 +158,17 @@ export function frameSizeFor(
   const height = Number(resolution)
   if (!(height > 0) || boxHeight <= height) return null
   return { width: Math.round((boxWidth * height) / boxHeight), height, scale: boxHeight / height }
+}
+
+/** How long the overlay controls stay up after the last interaction. */
+export const CONTROLS_HIDE_MS = 3000
+
+/** m:ss for a number of seconds; anything unusable reads 0:00. */
+export function formatTime(seconds: number): string {
+  const whole = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0
+  const m = Math.floor(whole / 60)
+  const sec = whole % 60
+  return `${m}:${String(sec).padStart(2, '0')}`
 }
 
 export type PlaybackPermission = 'play' | 'hold' | 'stop'
@@ -431,6 +445,7 @@ export default function ReelPlayer({ reelId, active, permission, preloadNext, on
           },
           onStateChange: (event) => {
             if (event.data === STATE_PLAYING) setStarted(true)
+            setPlaying(event.data === STATE_PLAYING || event.data === STATE_BUFFERING)
             if (event.data === STATE_ENDED) endedRef.current()
           },
           onError: () => setFailed(true),
@@ -475,6 +490,64 @@ export default function ReelPlayer({ reelId, active, permission, preloadNext, on
     // Built ONCE per tile and clip. Permission, active and preload are NOT dependencies: a change
     // of word pauses, mutes or plays this same player and never rebuilds it.
   }, [built, failed, reelId, setFailed])
+
+  // Overlay controls: hidden by default, toggled by a tap on the clip, auto-hidden after
+  // CONTROLS_HIDE_MS, never hidden while the bar is being dragged.
+  const [controlsVisible, setControlsVisible] = useState(false)
+  const [playing, setPlaying] = useState(false)
+  const [time, setTime] = useState(0)
+  const [duration, setDuration] = useState(0)
+  const [scrubbing, setScrubbing] = useState(false)
+  const scrubRef = useRef(0)
+  const hideTimerRef = useRef(0)
+
+  const armHide = useCallback(() => {
+    window.clearTimeout(hideTimerRef.current)
+    hideTimerRef.current = window.setTimeout(() => setControlsVisible(false), CONTROLS_HIDE_MS)
+  }, [])
+
+  // Show and (re)start the timer, or hide. While scrubbing the timer is not armed.
+  useEffect(() => {
+    window.clearTimeout(hideTimerRef.current)
+    if (controlsVisible && !scrubbing) armHide()
+    return () => window.clearTimeout(hideTimerRef.current)
+  }, [controlsVisible, scrubbing, armHide])
+
+  // A tile that is no longer the one on screen shows no controls.
+  useEffect(() => {
+    if (!active) setControlsVisible(false)
+  }, [active])
+
+  // Progress readout, only while the controls are up.
+  useEffect(() => {
+    if (!controlsVisible) return
+    const read = () => {
+      const player = playerRef.current
+      if (player === null || !readyRef.current || scrubbing) return
+      if (typeof player.getCurrentTime === 'function') setTime(player.getCurrentTime())
+      if (typeof player.getDuration === 'function') setDuration(player.getDuration())
+    }
+    read()
+    const timer = window.setInterval(read, 250)
+    return () => window.clearInterval(timer)
+  }, [controlsVisible, scrubbing])
+
+  const togglePlay = () => {
+    const player = playerRef.current
+    if (player === null || !readyRef.current) return
+    if (playing) player.pauseVideo()
+    else player.playVideo()
+    armHide()
+  }
+
+  const commitSeek = () => {
+    const player = playerRef.current
+    if (scrubbing && player !== null && readyRef.current && typeof player.seekTo === 'function') {
+      player.seekTo(scrubRef.current, true)
+      setTime(scrubRef.current)
+    }
+    setScrubbing(false)
+  }
 
   useEffect(() => {
     skipRef.current = onSkip
@@ -545,10 +618,59 @@ export default function ReelPlayer({ reelId, active, permission, preloadNext, on
       {/* Gesture layer: a frame swallows touches, so without this the page never sees a swipe that
           starts on the clip. It is transparent, sits above the frame, and touches on it bubble to the
           scroller (vertical paging) and to the page's touch handlers (sideways, pull-down). */}
-      <div aria-hidden="true" className="reel-gesture-layer absolute inset-0 z-10" style={{ touchAction: 'pan-y' }} />
+      <div
+        aria-hidden="true"
+        className="reel-gesture-layer absolute inset-0 z-10"
+        onClick={() => setControlsVisible((visible) => !visible)}
+        style={{ touchAction: 'pan-y' }}
+      />
+      {controlsVisible ? (
+        <div
+          className="reel-controls absolute inset-x-0 bottom-0 z-20 flex items-center gap-3 bg-black/60 px-4 py-3 text-white"
+          data-testid="reel-controls"
+          onClick={(event) => event.stopPropagation()}
+          onTouchEnd={(event) => event.stopPropagation()}
+          onTouchStart={(event) => event.stopPropagation()}
+          style={{ touchAction: 'none' }}
+        >
+          <button
+            aria-label={playing ? 'Pause' : 'Play'}
+            className="reel-controls-play h-10 w-10 shrink-0 rounded-full bg-white/20 text-lg"
+            onClick={togglePlay}
+            type="button"
+          >
+            {playing ? '❚❚' : '▶'}
+          </button>
+          <span className="shrink-0 text-xs tabular-nums" dir="ltr">
+            {formatTime(scrubbing ? scrubRef.current : time)}
+          </span>
+          <input
+            aria-label="Seek"
+            className="reel-controls-seek h-6 min-w-0 flex-1"
+            dir="ltr"
+            max={duration > 0 ? duration : 1}
+            min={0}
+            onChange={(event) => {
+              scrubRef.current = Number(event.target.value)
+              setScrubbing(true)
+              setTime(scrubRef.current)
+            }}
+            onPointerCancel={commitSeek}
+            onPointerUp={commitSeek}
+            onKeyUp={commitSeek}
+            step="any"
+            style={{ touchAction: 'none' }}
+            type="range"
+            value={scrubbing ? scrubRef.current : Math.min(time, duration > 0 ? duration : 1)}
+          />
+          <span className="shrink-0 text-xs tabular-nums" dir="ltr">
+            {formatTime(duration)}
+          </span>
+        </div>
+      ) : null}
       {needsUnmute ? (
         <button
-          className="absolute bottom-6 right-4 z-20 rounded-full bg-black/70 px-3 py-1 text-xs text-white"
+          className="absolute bottom-24 right-4 z-20 rounded-full bg-black/70 px-3 py-1 text-xs text-white"
           onClick={(event) => {
             event.stopPropagation()
             const player = playerRef.current
