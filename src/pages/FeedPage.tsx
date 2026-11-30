@@ -133,17 +133,21 @@ export function isPlayerMounted(activeIndex: number, index: number): boolean {
 }
 
 /**
- * The one ask the leave-a-tile-behind doorway accepts, as a pure function of three numbers so the
+ * The one ask the leave-a-tile-behind doorway accepts, as a pure function of four numbers so the
  * graded witness can fire the whole table with no mount and no box -- the mount-window decision
  * and the swipe predicates above are the species; this lane ships no DOM environment and D-14/B31
- * owns that door. TWO
- * refusals, both load-bearing (B59, ORDERS-2026-11-30 §4): a tile that is not the cursor may
- * not yank the reader anywhere -- a lookahead tile whose clip finished off-screen is nobody's
- * journey -- and the last tile of the queue has no next to step into. Exactly one ask moves per
- * cursor, which is what the witness sweeps.
+ * owns that door. THREE refusals, all load-bearing (ORDERS-2026-11-30 §4 gave the first two, §5's
+ * settle law gives the third): a tile that is not the cursor may not yank the reader anywhere -- a
+ * lookahead tile whose clip finished off-screen is nobody's journey -- the last tile of the queue
+ * has no next to step into, and while the page's own settle answer says the snap is still
+ * resolving under the reader's finger nothing here may move the box at all: the platform's snap
+ * and this page's smooth call are two writers of one box, and the finger is the writer the reader
+ * is touching. A refused advance is LOST and not queued -- the END report answers once, this page
+ * arms no clock and holds no pending byte, so the reader sits on the finished clip until a hand
+ * moves them. That price is ruled; E12's glass grades whether it is felt.
  */
-export function advanceMove(index: number, current: number, next: number): boolean {
-  return next !== index && index === current
+export function advanceMove(index: number, current: number, next: number, settled: boolean): boolean {
+  return next !== index && index === current && settled
 }
 
 /**
@@ -375,10 +379,12 @@ export default function FeedPage() {
   const advancePast = (index: number) => {
     const next = Math.min(index + 1, Math.max(queue.length - 1, 0))
     // ONE ask answers for the WHOLE act, and everything that touches the screen sits inside its
-    // block: a refused ask -- an off-screen tile whose clip ended, or the last tile of the queue --
-    // commands NOTHING at all, neither the box nor the cursor. Commanding the cursor alone is E11's
-    // finding B re-injected: the array walking for 8.4 observed seconds while the reader stayed put.
-    if (advanceMove(index, activeIndex, next)) {
+    // block: a refused ask -- an off-screen tile whose clip ended, the last tile of the queue, or
+    // a snap the reader's own finger is still resolving -- commands NOTHING at all, neither the box
+    // nor the cursor. Commanding the cursor alone is E11's finding B re-injected: the array walking
+    // for 8.4 observed seconds while the reader stayed put. A refusal is never held and retried:
+    // the END report answers once and this page arms no clock, so a lost step waits for a hand.
+    if (advanceMove(index, activeIndex, next, settled)) {
       const scroller = scrollerRef.current
       // No box, no journey: the element is the only thing that can carry a reader anywhere, and a
       // null here means the tile list is on screen in some other shape (offline, empty).

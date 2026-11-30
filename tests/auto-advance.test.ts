@@ -70,9 +70,9 @@ function between(source: string, openNeedle: string, closeNeedle: string): strin
  * unclamped number would grade a shape the page never produces. If the two ever disagree, the page
  * is wrong.
  */
-function askAt(index: number, current: number, queueLength: number): boolean {
+function askAt(index: number, current: number, queueLength: number, settled: boolean): boolean {
   const next = Math.min(index + 1, Math.max(queueLength - 1, 0))
-  return advanceMove(index, current, next)
+  return advanceMove(index, current, next, settled)
 }
 
 /** Queue lengths with work for the tail clamp: a short one, a long one, and one tile. */
@@ -123,11 +123,11 @@ describe('the END signal: subscribed once, named once, and silent about the play
 
 describe('advanceMove: the one ask the doorway accepts', () => {
   it('the cursor tile with somewhere to go is the ONLY shape that answers yes', () => {
-    expect(advanceMove(3, 3, 4), 'the cursor, and a next that is not itself').toBe(true)
-    expect(advanceMove(3, 5, 4), 'a tile that is not the cursor never yanks the reader').toBe(false)
-    expect(advanceMove(3, 3, 3), 'the last tile of the queue has no next to step into').toBe(false)
-    expect(advanceMove(0, 0, 1), 'the first tile of a real queue may ask').toBe(true)
-    expect(advanceMove(5, 3, 6), 'an off-screen lookahead tile whose clip ended moves nobody').toBe(false)
+    expect(advanceMove(3, 3, 4, true), 'the cursor, and a next that is not itself').toBe(true)
+    expect(advanceMove(3, 5, 4, true), 'a tile that is not the cursor never yanks the reader').toBe(false)
+    expect(advanceMove(3, 3, 3, true), 'the last tile of the queue has no next to step into').toBe(false)
+    expect(advanceMove(0, 0, 1, true), 'the first tile of a real queue may ask').toBe(true)
+    expect(advanceMove(5, 3, 6, true), 'an off-screen lookahead tile whose clip ended moves nobody').toBe(false)
   })
 
   it('over a whole queue, exactly one ask answers per cursor -- and the tail cursor answers none', () => {
@@ -137,7 +137,7 @@ describe('advanceMove: the one ask the doorway accepts', () => {
       )
       expect(cursors.length, `every cursor of a ${length}-tile queue is in range`).toBeGreaterThan(0)
       for (const current of cursors) {
-        const yes = Array.from({ length }, (_, index) => index).filter((index) => askAt(index, current, length))
+        const yes = Array.from({ length }, (_, index) => index).filter((index) => askAt(index, current, length, true))
         if (current === length - 1) {
           expect(yes, `cursor ${current} of ${length}: the last tile refuses, so no ask moves`).toHaveLength(0)
         } else {
@@ -147,11 +147,35 @@ describe('advanceMove: the one ask the doorway accepts', () => {
     }
   })
 
+  it('an unsettled snap refuses EVERY ask: the whole table answers zero moves', () => {
+    // B61's third refusal, and the honest price that comes with it: the END report answers ONCE,
+    // so a step refused mid-fling is a step LOST -- the reader sits on the finished clip until a
+    // hand moves them. Nothing here queues or retries, and that is the ruled outcome, not a gap.
+    expect(advanceMove(3, 3, 4, false), 'the cursor, somewhere to go, mid-fling').toBe(false)
+    expect(advanceMove(3, 3, 4, true), 'the same three numbers once the snap has settled').toBe(true)
+    for (const length of LENGTHS) {
+      const cursors = [...new Set([0, 1, Math.floor(length / 2), length - 1])].filter(
+        (index) => index >= 0 && index < length,
+      )
+      for (const current of cursors) {
+        const moving = Array.from({ length }, (_, index) => index).filter((index) =>
+          askAt(index, current, length, false),
+        )
+        expect(moving, `an unsettled cursor ${current} of ${length} moves NO tile`).toHaveLength(0)
+      }
+    }
+  })
+
   it('the ask is a decision and not an act: its body is one expression and touches nothing', () => {
-    const ask = bodyOf(pageSource, 'export function advanceMove(index: number, current: number, next: number): boolean {')
+    const ask = bodyOf(pageSource, 'export function advanceMove(index: number, current: number, next: number, settled: boolean): boolean {')
     expect(occurrences(ask, 'return'), 'one return, no branch, no side effect').toBe(1)
     for (const banned of ['setActiveIndex', 'setQueue', 'scrollTo(', 'scrollerRef', 'growIfNeeded', 'setTimeout']) {
       expect(ask, `the pure ask never touches ${banned}`).not.toContain(banned)
+    }
+    for (const marker of ['/*', '*/']) {
+      expect(ask, `the ask is not silenced behind a block marker: ${marker} never appears in it`).not.toContain(
+        marker,
+      )
     }
     expect(occurrences(pageSource, 'advanceMove'), 'defined once, asked once').toBe(2)
   })
@@ -201,9 +225,9 @@ describe('the doorway: the ask, then the BOX, then the cursor -- through one cal
     expect(
       doorway,
       'the ask opens the block, spelled as a guard and not read into a variable',
-    ).toContain('    if (advanceMove(index, activeIndex, next)) {')
+    ).toContain('    if (advanceMove(index, activeIndex, next, settled)) {')
     expect(occurrences(doorway, 'advanceMove('), 'the doorway asks ONCE').toBe(1)
-    const asked = bodyOf(doorway, '    if (advanceMove(index, activeIndex, next)) {')
+    const asked = bodyOf(doorway, '    if (advanceMove(index, activeIndex, next, settled)) {')
     expect(occurrences(asked, 'scrollTo('), 'the ONE call is inside the ask').toBe(1)
     expect(occurrences(asked, 'setActiveIndex((current'), 'the cursor command is inside the ask').toBe(1)
     expect(occurrences(asked, 'growIfNeeded(next)'), 'and so is the tail request').toBe(1)
@@ -211,6 +235,64 @@ describe('the doorway: the ask, then the BOX, then the cursor -- through one cal
       occurrences(doorway.slice(0, at(doorway, 'if (advanceMove(')), 'scrollTo('),
       'nothing before the ask moves the box',
     ).toBe(0)
+  })
+
+  it('the doorway asks the page settle answer by NAME, once, in call-argument position', () => {
+    expect(
+      doorway,
+      'the ask line is the one the instrument pins whole-line',
+    ).toContain('    if (advanceMove(index, activeIndex, next, settled)) {')
+    expect(
+      occurrences(doorway, ', settled)'),
+      'the fourth input is the page state itself, handed exactly once, in argument position',
+    ).toBe(1)
+    // Z6's VALUE class, paid at this door: pinning the WHOLE ask line is what grades WHICH value
+    // rides the fourth slot. A door that fed the ask a literal, a stale copy, or a re-derivation
+    // loses this line and the instrument's ORDER leg together -- presence alone never told them apart.
+    expect(
+      doorway
+        .split('\n')
+        .find((line) => line.trimStart().startsWith('if (advanceMove(')),
+      'the ask is ONE line and its fourth argument is the state, spelled as the state',
+    ).toBe('    if (advanceMove(index, activeIndex, next, settled)) {')
+    for (const token of [
+      'const settled',
+      'let settled',
+      'settled =',
+      'snapped',
+      'scrollTop',
+      'Date.now',
+      'performance.now',
+      'new Date',
+      'touchStartY',
+      'touchStartX',
+      'event.touches',
+    ]) {
+      expect(doorway, `the door copies nothing and re-derives nothing: ${token} never appears in it`).not.toContain(
+        token,
+      )
+    }
+    // M5's datum, fired at my own commit BEFORE this report: every grep-class wall over this door
+    // -- the instrument's whole-line pin, its order leg, its call-argument census, and the find()
+    // just above -- is satisfied by INERT bytes. I planted the pinned ask line inside a block comment
+    // with a live `if (next !== index)` doing the acting, and the whole 280-leg chain plus this suite
+    // read it green. Two walls close that shape here, in this file, because the instrument cannot see
+    // nesting: a block marker never appears in the door (its comments are `//`-only), and the ask is
+    // the FIRST `if (` the door writes. Silence the ask either way and both redder than green.
+    for (const marker of ['/*', '*/']) {
+      expect(
+        doorway,
+        `the ask cannot be silenced inside a block comment: ${marker} never appears in the doorway`,
+      ).not.toContain(marker)
+    }
+    expect(occurrences(doorway, 'if ('), 'three gates in the door: the ask, the element, the step').toBe(3)
+    expect(
+      doorway
+        .split('\n')
+        .find((line) => line.includes('if (')),
+      'the ask is the FIRST gate the door writes: nothing acts before the answer is given',
+    ).toBe('    if (advanceMove(index, activeIndex, next, settled)) {')
+    expect(occurrences(pageSource, 'useState'), 'nine states in the page, and this card adds none').toBe(9)
   })
 
   it('the target is the step times the tile, measured by the IDENTICAL expression the decoder uses', () => {
