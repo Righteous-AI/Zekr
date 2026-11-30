@@ -1,7 +1,8 @@
 // REFRESH, graded (B47, operator addendum item A).
 //
-// One refresh path with two triggers: a control on the reel screen, and a swipe-down that counts
-// on the FIRST tile only and never anywhere else. Four legs, the four titles the card pins.
+// One refresh path. B47 gave it two triggers; B55 (ORDERS-2026-11-30 §2) DELETED the on-screen
+// control and RULED THE GESTURE TO STAY, so the pull-down on the FIRST tile is the trigger this
+// file grades, byte-exact, and the control census below is re-ruled to the offline retry alone.
 //
 // The species is the one this lane already uses for page decisions (`isOffline` at B43, the badge
 // at E5, the poster guard at B33): the DECISION is an exported pure function and is fired at real
@@ -102,16 +103,17 @@ describe('refresh: one path, two triggers, no way back', () => {
       /window\.history|history\.|useNavigate|useLocation/,
     )
 
-    // One handler, two triggers: the handler is defined once and named on exactly three lines --
-    // its declaration, the control, and the gesture.
+    // One handler, and since B55 exactly ONE caller: it is defined once and named on two lines --
+    // its declaration and the gesture. (The third line this leg counted was the floating refresh
+    // control §2 deleted: a pin-retirement, ruled in the card, not a pass earned quietly.)
     expect(
       pageSource.match(/const refreshFeed = \(\) => \{/g) ?? [],
       'one refresh handler, not two',
     ).toHaveLength(1)
     expect(
       pageSource.split('\n').filter((line) => line.includes('refreshFeed')),
-      'declaration + control + gesture, and no fourth caller',
-    ).toHaveLength(3)
+      'declaration + gesture, and no caller left over from the deleted control',
+    ).toHaveLength(2)
   })
 
   it('a refresh hands a fresh planner whose shown memory starts empty', () => {
@@ -155,15 +157,19 @@ describe('refresh: one path, two triggers, no way back', () => {
     )
   })
 
-  it('the page carries the refresh control and the loading mark starts hidden', () => {
-    expect(
-      pageSource.match(/onClick=\{refreshFeed\}/g) ?? [],
-      'one control, wired to the one handler',
-    ).toHaveLength(1)
+  it('the loading mark starts hidden and carries no copy of its own', () => {
+    // B55 RE-RULES this leg's control census rather than deleting it: ORDERS-2026-11-30 §2 took the
+    // floating refresh control off the screen, so the offline retry is now the page's ONLY button.
+    // The control-slice pair this leg used to run on the deleted control retired with it (report
+    // B55, retirement (f)); the in-flight MARK checks below survive byte-exact, as the card rules.
     expect(
       pageSource.match(/<button/g) ?? [],
-      'the page carries exactly one more button than it did, and it is a real button',
-    ).toHaveLength(2)
+      'one button left on the screen, and it is the offline repair',
+    ).toHaveLength(1)
+    expect(
+      pageSource.match(/onClick=\{retryFeed\}/g) ?? [],
+      'wired to the retry handler, once, and nowhere else',
+    ).toHaveLength(1)
 
     // The mark is conditional on the state: it is not in the tree at all until a refresh is in
     // flight, and it is taken away by the same effect that paints the new window.
@@ -182,18 +188,5 @@ describe('refresh: one path, two triggers, no way back', () => {
     expect(pageSource).toContain('const [refreshing, setRefreshing] = useState(false)')
     expect(pageSource).toContain('setRefreshing(false)')
 
-    // The control borrows no words: its label is the catalog key through the page's own Label.
-    const control = pageSource.slice(
-      pageSource.lastIndexOf('<button', pageSource.indexOf('onClick={refreshFeed}')),
-      pageSource.indexOf('</button>', pageSource.indexOf('onClick={refreshFeed}')),
-    )
-    expect(control).toContain('<Label k="refresh" />')
-    expect(control, 'the control types no copy of its own').not.toMatch(/\bt\(/)
-    // The protected `reel-states` leg reads the page's FIRST button literal as the retry control,
-    // so the refresh control must live after it in this file.
-    expect(
-      pageSource.indexOf('<button'),
-      'the retry button stays the page’s first button literal',
-    ).toBeLessThan(pageSource.indexOf('onClick={refreshFeed}'))
   })
 })

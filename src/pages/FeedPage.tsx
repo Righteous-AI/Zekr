@@ -1,23 +1,28 @@
 import { useEffect, useMemo, useRef, useState, type TouchEvent, type UIEvent } from 'react'
-import { Link } from 'react-router-dom'
-import { loadFeed, posterUrl, usesChannelFirst, type FeedResult } from '../lib/api'
+import { loadFeed, usesChannelFirst, type FeedResult } from '../lib/api'
 import { createQueuePlanner, withinTail } from '../lib/queueFeed'
 import { t, type MessageKey } from '../i18n/messages'
 import ReelPlayer from '../components/ReelPlayer'
 import type { Reel } from '../types/reel'
 
 /**
- * Temporary render of whatever the ladder produced.
+ * The clean reel screen (B55, ORDERS-2026-11-30 §2): the full-bleed clip, and nothing painted over it.
  *
- * The card design, the sanctioned embed player and the offline notice are B42 and B43. This page
- * exists so the startup ladder is observable: it shows where the clips came from, it shows the
- * bundled sample when there is no network and no cached copy, and -- B43 -- when the network leg
- * of the ladder failed it says so across the screen and offers the one repair a reader can act on.
+ * What leaves the reader's screen: the clip count and the origin word, the channel-first line, the
+ * trail readout, the per-tile captions, the framed tile chrome and the floating control row. Four
+ * of those readouts are not deleted from the file -- they ride ONE constant below, `DEBUG_OVERLAY`,
+ * which ships FALSE, and `tests/clean-screen.test.ts` grades the rendered absence while E12's
+ * clean-screen screenshot stays the device truth. The player is B42/B58's file and is untouched here.
+ *
+ * What stays, RULED: the offline notice with the one repair a reader can act on (B43 -- an offline
+ * screen is not this screen and must not be stranded without recovery), and the pull-down-on-the-
+ * first-tile gesture, which is §3's own refresh and needs no button of its own to live.
  *
  * Strings ship in EN and AR together (AI_RULES.md), and this page keeps none of them: every label
  * is read from the one catalog, `src/i18n/messages.ts`, through `t()`. B28 wrote that catalog and
  * deleted the inline label table that used to sit in this file, so anything still English-or-Arabic
- * in here is a comment, not copy.
+ * in here is a comment, not copy. B55 ADDS no words: the catalog pairs its deletions stop reading
+ * leave use, they are not repointed, and the catalog ships byte-identical.
  */
 
 function Label({ k }: { k: MessageKey }) {
@@ -52,8 +57,8 @@ const LOOKAHEAD = 1
  * not mount and tear an iframe at every single step. The cap this buys is `2 * MOUNT_WINDOW + 1`
  * live players whatever the queue holds, and it is the cap — a longer tail costs no more players.
  * Out-of-window tiles are not hidden by CSS: the page does not render their player at all, so the
- * iframe object is destroyed with the element. The tile ARRAY, its poster and the tail law are
- * untouched — this window bounds mounts, never rows.
+ * the iframe object is destroyed with the element. The tile ARRAY and the tail law are untouched --
+ * this window bounds mounts, never rows.
  */
 const MOUNT_WINDOW = 2
 
@@ -63,6 +68,18 @@ const MOUNT_WINDOW = 2
  * number is a decision the product made, not a value to sprinkle through a handler.
  */
 const SWIPE_DOWN_PX = 120
+
+/**
+ * The ONE constant the ladder readouts ride (B55, §2's own words: the readouts move behind one
+ * hidden flag, OFF BY DEFAULT at ship). The count, the origin word, the channel-first line and the
+ * trail are diagnostic CODE, not copy: every word they render stays the catalog's, and this card
+ * adds none. The definition below is whole-line byte-pinned FALSE by the instrument, so no sibling
+ * spelling or truthy variant can smuggle a readout back onto the reader's screen; the rendered
+ * absence is graded in `tests/clean-screen.test.ts` and E12's clean-screen screenshot is the device
+ * truth. The trailing semicolon on this one line is the pinned byte -- the file keeps its
+ * no-semicolon style everywhere else.
+ */
+const DEBUG_OVERLAY = false;
 
 /**
  * The gesture's whole decision, exported so it can be graded without a mount -- the `isOffline`
@@ -108,27 +125,6 @@ export function isOffline(trail: string[]): boolean {
 }
 
 /**
- * The poster half of one tile — the guard, lifted out of the map so it can be rendered in a test.
- *
- * It receives the value `posterUrl` already decided, and it is the reason that decision is worth
- * making before the JSX: `''` means the id is not a video id, so there is nothing to ask the poster
- * host for and the tile renders the dark box, `aria-hidden`, with no `img` element anywhere in it,
- * hidden or otherwise. A non-empty value is used verbatim as `src` — this component never assembles
- * a URL and never chooses a host.
- *
- * Shape only, on purpose: `tests/feed-page.test.tsx` renders it with `renderToStaticMarkup`, and
- * the server renderer runs no effects. Nothing here claims anything about `loadFeed`, effect
- * cancellation or cleanup; those stay device-and-bench questions.
- */
-export function PosterSlot({ poster }: { poster: string }) {
-  return poster === '' ? (
-    <div className="max-h-[260px] w-full bg-zinc-900" aria-hidden="true" />
-  ) : (
-    <img src={poster} alt="" loading="lazy" className="max-h-[260px] w-full bg-zinc-900 object-cover" />
-  )
-}
-
-/**
  * The offline notice's own words -- both halves of the catalog's pair, and nothing else.
  *
  * A full-surface notice has exactly one claim to make, and this is the only place in the app that
@@ -143,38 +139,6 @@ export function OfflineNotice() {
       <p className="text-base font-medium" dir="rtl">
         {t('offline', 'ar')}
       </p>
-    </>
-  )
-}
-
-/**
- * The header's first line: how many clips, and which ladder rung they came from.
- *
- * E5 (the badge fix). The line this component replaces assembled the badge with a string template,
- * and interpolating a React element into a template literal calls its `toString()`: the header on a
- * real screen printed the count, the separator, and the literal text `[object Object]` in place of
- * the label (`cl-zekr`'s E4 device FAIL, `auditor/VERDICT.md`). The count survived; the badge is the
- * app's only in-app statement of the rung the reader is on, and it had none.
- *
- * So the count, the ` · ` separator (U+00B7, the same codepoint the old line used) and the label are
- * JSX **children** here, which is the only position a component can render from. `src/` is swept for
- * the old shape by a leg in `auditor/PLAN.md` "### Step E5", and that sweep reads comments too, so
- * this comment does not reproduce the defective form.
- *
- * Props in, nothing else read: no state, no `window`, no effect. `tests/feed-badge.test.tsx` renders
- * it with `renderToStaticMarkup`, the same server renderer `tests/feed-page.test.tsx` uses; effects
- * and live text stay D-14/B31's ground.
- */
-export function SourceLine({
-  count,
-  sourceKey,
-}: {
-  count: number
-  sourceKey: MessageKey | null
-}) {
-  return (
-    <>
-      {count} · {sourceKey === null ? null : <Label k={sourceKey} />}
     </>
   )
 }
@@ -276,9 +240,10 @@ export default function FeedPage() {
    * The one refresh path (B47). A refresh is a session restart, not a second feed: the planner is
    * rebuilt (and a rebuilt planner is a planner whose shown memory is empty -- the reset lives in
    * the rebuild), the materialised array rematerialises from its initial window in the effect that
-   * owns it, and the cursor jumps back to reel 0. It is fired by exactly two triggers: the control
-   * rendered under the offline overlay below, and the first-tile gesture this file's touch pair
-   * recognises. Nothing is fetched here -- the card's law is that a refresh is a local re-plan over
+   * owns it, and the cursor jumps back to reel 0. B55 leaves it exactly ONE trigger on this screen:
+   * the first-tile gesture this file's touch pair recognises -- §2 deleted the control and §3 keeps
+   * the gesture as the refresh itself. Nothing is fetched here -- the card's law is that a refresh
+   * is a local re-plan over
    * the rows the ladder already loaded, and the offline path stays B43's.
    */
   const refreshFeed = () => {
@@ -330,23 +295,35 @@ export default function FeedPage() {
 
   return (
     <section className="relative flex h-dvh w-full flex-col bg-black text-white">
-      <header className="shrink-0 px-3 py-2 text-xs leading-relaxed opacity-80">
-        <div>
-          {result === null ? <Label k="loading" /> : <SourceLine count={feed?.count ?? 0} sourceKey={sourceKey} />}
-        </div>
-        {feed !== null && (
-          <div className="opacity-70">
-            <Label k={usesChannelFirst(feed) ? 'balanced' : 'unbalanced'} />
+      {DEBUG_OVERLAY && (
+        /* The four ladder readouts, and the only place they exist in this file. Under the shipped
+           FALSE none of it renders. The separator and the count are diagnostic CODE, not copy, and
+           every word below is the catalog's own pair read through the page's Label. */
+        <header className="shrink-0 px-3 py-2 text-xs leading-relaxed opacity-80">
+          <div>
+            {result === null ? (
+              <Label k="loading" />
+            ) : (
+              <>
+                {feed?.count ?? 0} ·{' '}
+                {sourceKey === null ? null : <Label k={sourceKey} />}
+              </>
+            )}
           </div>
-        )}
-        {result !== null && (
-          <ul className="mt-1 list-inside list-disc opacity-60">
-            {result.trail.map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ul>
-        )}
-      </header>
+          {feed !== null && (
+            <div className="opacity-70">
+              <Label k={usesChannelFirst(feed) ? 'balanced' : 'unbalanced'} />
+            </div>
+          )}
+          {result !== null && (
+            <ul className="mt-1 list-inside list-disc opacity-60">
+              {result.trail.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ul>
+          )}
+        </header>
+      )}
       {result !== null && feed === null && (
         <div className="px-3 py-6 text-sm">
           <p>{t('empty', 'en')}</p>
@@ -362,20 +339,15 @@ export default function FeedPage() {
         onTouchStart={onTouchStart}
       >
         {queue.map((reel, index) => {
-          // Empty means the id is not a video id, so no poster request is built for it at all.
-          const poster = posterUrl(reel.id)
           // The key carries the position because an endless tail repeats ids: once the feed has
           // all been shown, the reshuffle puts a clip on screen a second time, and a duplicate key
           // would let one tile answer for another. Position is stable for an array that only ever
           // grows at its end.
           return (
-            <article key={`${index}-${reel.id}`} className="min-h-[70vh] snap-start border-b border-zinc-800 p-3">
-              {/* The poster stays the tile's still surface: the guard owns the page's one `img`, and
-                  it is what a reader sees before a player exists at all. The player mounts BESIDE it,
-                  built for the tiles inside the mount window of the cursor and for no others -- the
-                  platform's own player, from the hosts table, for a clip this queue chose. Every tile
-                  keeps its poster however far it sits; only the players are windowed. */}
-              <PosterSlot poster={poster} />
+            <article key={`${index}-${reel.id}`} className="min-h-[70vh] snap-start">
+              {/* B55 (ORDERS-2026-11-30 §2): the tile IS the player and nothing else. No still
+                  surface, no captions, no framed chrome -- the clean screen. The geometry below is
+                  B57's to rule and the letterbox frame inside the player is B58's. */}
               {isPlayerMounted(activeIndex, index) && (
                 <ReelPlayer
                   active={index === activeIndex}
@@ -384,8 +356,6 @@ export default function FeedPage() {
                   reelId={reel.id}
                 />
               )}
-              <h2 className="mt-2 text-base font-medium">{reel.title}</h2>
-              <p className="mt-1 text-xs opacity-70">{reel.channel}</p>
             </article>
           )
         })}
@@ -406,38 +376,6 @@ export default function FeedPage() {
           </button>
         </div>
       )}
-      {/* B47: the refresh control, and the in-flight mark beside it. Both sit AFTER the offline
-          overlay in this file on purpose -- the protected `tests/reel-states.test.tsx` reads the
-          page's FIRST button literal as the retry control, so a second control that queues ahead of
-          it would silently change what that leg reads. Positioned top-right for the thumb, which is
-          presentation; the file order is the part with a leg on it. */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex justify-end gap-2 px-3 py-2">
-        {/* B51 (E10 RED-2): the settings screen has existed since B41 and nothing on the feed
-            could reach it by touch -- E10 counted zero anchors on this screen. The affordance is a
-            router Link, not a state flag: it renders a real anchor whose target is the path the
-            route table already mounts, so it is keyboard- and screen-reader-accessible by
-            construction and the table stays the only place a path is decided. Its words are the
-            catalog's own settings pair, carried by the page's Label, which is why this file gains a
-            key NAME and not one byte of copy. It joins the EXISTING floating row, BEFORE the
-            refresh control: a justify-end row mirrors the pair under RTL with no physical left/right
-            bytes, the page's first button literal stays the offline retry that the protected
-            reel-states leg reads, and the row declines pointer events to its children individually,
-            so this anchor takes its own. */}
-        <Link
-          className="pointer-events-auto rounded-full border border-zinc-400 bg-black/60 px-3 py-1 text-xs"
-          to="/settings"
-        >
-          <Label k="settings" />
-        </Link>
-        <button
-          className="pointer-events-auto rounded-full border border-zinc-400 bg-black/60 px-3 py-1 text-xs disabled:opacity-40"
-          disabled={planner === null || refreshing}
-          onClick={refreshFeed}
-          type="button"
-        >
-          <Label k="refresh" />
-        </button>
-      </div>
       {refreshing && (
         <div
           aria-hidden="true"

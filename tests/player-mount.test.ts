@@ -219,14 +219,5 @@ describe('the mount window: a bound on live players, not on rows', () => {
     // The decision is named exactly twice in the page: its signature and this one gate. A second
     // call site means a second opinion about what is mounted.
     expect(pageSource.match(/isPlayerMounted/g) ?? [], 'signature + one gate, no more').toHaveLength(2)
-
-    // The poster is NOT windowed: every tile keeps its still surface, so a far tile is a poster and
-    // a headline, never an empty box.
-    expect(
-      pageLines.filter((line) => line.includes('<PosterSlot')).length,
-      'the poster is rendered once per tile, ungated',
-    ).toBe(1)
-    const posterAt = pageLines.findIndex((line) => line.includes('<PosterSlot'))
-    expect(posterAt, 'and it sits outside the window conditional, before it').toBeLessThan(gateAt)
   })
 })
